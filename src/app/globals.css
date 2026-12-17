@@ -3,15 +3,15 @@
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
-  --color-canvas: #fdf9f9;
-  --color-ink: #2a1a1f;
-  --color-ink-muted: #6e5a61;
-  --color-line: #eadcdf;
-  --color-line-strong: #9c8590;
-  --color-wine: #7a1f3d;
-  --color-wine-strong: #5e1730;
-  --color-blush: #f6e4e6;
-  --color-blush-strong: #edcbd0;
+  --color-canvas: #fbf8f6;
+  --color-ink: #1f1a1d;
+  --color-ink-muted: #6b6166;
+  --color-line: #ebe1e5;
+  --color-line-strong: #968a90;
+  --color-wine: #6b1e4a;
+  --color-wine-strong: #521539;
+  --color-blush: #f7e8ef;
+  --color-blush-strong: #edd5e1;
   --color-success: #1f6b4a;
   --color-success-soft: #e3f1ea;
   --color-warning: #8a5300;
