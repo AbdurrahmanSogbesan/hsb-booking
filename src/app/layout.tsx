@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Schibsted_Grotesk } from "next/font/google";
+import { Geist } from "next/font/google";
 import Link from "next/link";
 import AppProviders from "./AppProviders";
 import "./globals.css";
 
-const schibsted = Schibsted_Grotesk({
-  variable: "--font-schibsted",
+const geist = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
 });
 
@@ -23,7 +23,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-NG" className={`${schibsted.variable} h-full`}>
+    <html lang="en-NG" className={`${geist.variable} h-full`}>
       <body className="flex min-h-full flex-col">
         <a
           href="#main"
