@@ -23,6 +23,14 @@ const dateParts = new Intl.DateTimeFormat("en-US", {
   hour12: true,
 });
 
+const shortDateParts = new Intl.DateTimeFormat("en-US", {
+  timeZone: PROVIDER_TIME_ZONE,
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
+
 const numericDateParts = new Intl.DateTimeFormat("en-US", {
   timeZone: PROVIDER_TIME_ZONE,
   day: "2-digit",
@@ -48,11 +56,7 @@ function resolveProviderTime(dateKey: string, time: string) {
   const [year, month, day] = dateKey.split("-").map(Number);
   const [hours, minutes] = time.split(":").map(Number);
   const wallClockAsUtc = Date.UTC(year, month - 1, day, hours, minutes);
-  const firstGuess = tzOffset(PROVIDER_TIME_ZONE, new Date(wallClockAsUtc));
-  const offsetMinutes = tzOffset(
-    PROVIDER_TIME_ZONE,
-    new Date(wallClockAsUtc - firstGuess * MS_PER_MINUTE),
-  );
+  const offsetMinutes = tzOffset(PROVIDER_TIME_ZONE, new Date(wallClockAsUtc));
   return { instant: wallClockAsUtc - offsetMinutes * MS_PER_MINUTE, offsetMinutes };
 }
 
@@ -76,8 +80,8 @@ export function formatDay(date: Date) {
 }
 
 export function formatShortDay(date: Date) {
-  const { weekday, day, month, year } = partsOf(dateParts, date);
-  return `${weekday?.slice(0, 3)}, ${day} ${month?.slice(0, 3)} ${year}`;
+  const { weekday, day, month, year } = partsOf(shortDateParts, date);
+  return `${weekday}, ${day} ${month} ${year}`;
 }
 
 export function formatTime(date: Date) {
