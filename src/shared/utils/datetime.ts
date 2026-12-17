@@ -1,5 +1,4 @@
-import { TZDate, tz, tzName } from "@date-fns/tz";
-import { format } from "date-fns";
+import { tzName, tzOffset } from "@date-fns/tz";
 
 export const PROVIDER_TIME_ZONE = "Africa/Lagos";
 
@@ -7,37 +6,83 @@ export const PROVIDER_TIME_ZONE = "Africa/Lagos";
 // Lagos has no daylight saving, so the abbreviation never changes.
 export const PROVIDER_TIME_ZONE_LABEL = "WAT";
 
-export const PROVIDER_TIME_ZONE_NAME = tzName(
-  PROVIDER_TIME_ZONE,
-  new TZDate(2026, 0, 1, PROVIDER_TIME_ZONE),
-);
+export const PROVIDER_TIME_ZONE_NAME = tzName(PROVIDER_TIME_ZONE, new Date(Date.UTC(2026, 0, 1)));
 
-const inProviderZone = { in: tz(PROVIDER_TIME_ZONE) };
+const MS_PER_MINUTE = 60_000;
 
-export function providerDateTime(dateKey: string, time = "00:00") {
+// Formatting goes through Intl instead of TZDate: every TZDate construction calls
+// `new Date()`, which Next rejects during prerendering with Cache Components.
+const dateParts = new Intl.DateTimeFormat("en-US", {
+  timeZone: PROVIDER_TIME_ZONE,
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
+const numericDateParts = new Intl.DateTimeFormat("en-US", {
+  timeZone: PROVIDER_TIME_ZONE,
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+
+function partsOf(formatter: Intl.DateTimeFormat, date: Date) {
+  const parts: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = {};
+  for (const part of formatter.formatToParts(date)) parts[part.type] = part.value;
+  return parts;
+}
+
+function formatOffset(offsetMinutes: number) {
+  const sign = offsetMinutes < 0 ? "-" : "+";
+  const absolute = Math.abs(offsetMinutes);
+  const hours = String(Math.floor(absolute / 60)).padStart(2, "0");
+  const minutes = String(absolute % 60).padStart(2, "0");
+  return `${sign}${hours}:${minutes}`;
+}
+
+function resolveProviderTime(dateKey: string, time: string) {
   const [year, month, day] = dateKey.split("-").map(Number);
   const [hours, minutes] = time.split(":").map(Number);
-  return new TZDate(year, month - 1, day, hours, minutes, PROVIDER_TIME_ZONE);
+  const wallClockAsUtc = Date.UTC(year, month - 1, day, hours, minutes);
+  const firstGuess = tzOffset(PROVIDER_TIME_ZONE, new Date(wallClockAsUtc));
+  const offsetMinutes = tzOffset(
+    PROVIDER_TIME_ZONE,
+    new Date(wallClockAsUtc - firstGuess * MS_PER_MINUTE),
+  );
+  return { instant: wallClockAsUtc - offsetMinutes * MS_PER_MINUTE, offsetMinutes };
+}
+
+export function providerDateTime(dateKey: string, time = "00:00") {
+  return new Date(resolveProviderTime(dateKey, time).instant);
 }
 
 export function providerDateTimeISO(dateKey: string, time: string) {
-  return providerDateTime(dateKey, time).toISOString();
+  const { offsetMinutes } = resolveProviderTime(dateKey, time);
+  return `${dateKey}T${time}:00${formatOffset(offsetMinutes)}`;
 }
 
 export function toDateKey(date: Date) {
-  return format(date, "yyyy-MM-dd", inProviderZone);
+  const { year, month, day } = partsOf(numericDateParts, date);
+  return `${year}-${month}-${day}`;
 }
 
 export function formatDay(date: Date) {
-  return format(date, "EEEE, d MMMM yyyy", inProviderZone);
+  const { weekday, day, month, year } = partsOf(dateParts, date);
+  return `${weekday}, ${day} ${month} ${year}`;
 }
 
 export function formatShortDay(date: Date) {
-  return format(date, "EEE, d MMM yyyy", inProviderZone);
+  const { weekday, day, month, year } = partsOf(dateParts, date);
+  return `${weekday?.slice(0, 3)}, ${day} ${month?.slice(0, 3)} ${year}`;
 }
 
 export function formatTime(date: Date) {
-  return format(date, "h:mm a", inProviderZone);
+  const { hour, minute, dayPeriod } = partsOf(dateParts, date);
+  return `${hour}:${minute} ${dayPeriod}`;
 }
 
 export function formatTimeRange(start: Date, end: Date) {
