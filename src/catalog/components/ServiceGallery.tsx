@@ -50,7 +50,14 @@ export function ServiceGallery({ name, imageUrls }: ServiceGalleryProps) {
                     : "opacity-70 hover:opacity-100",
                 )}
               >
-                <Image src={url} alt="" fill sizes="80px" className="object-cover" />
+                <Image
+                  src={url}
+                  alt=""
+                  fill
+                  loading="eager"
+                  sizes="80px"
+                  className="object-cover"
+                />
               </button>
             </li>
           ))}
