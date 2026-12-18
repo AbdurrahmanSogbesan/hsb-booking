@@ -1,6 +1,9 @@
+import { z } from "zod";
 import { ApiError, type FieldErrors } from "@/shared/utils/apiClient";
 import { providerDateTimeISO } from "@/shared/utils/datetime";
 import { bookingConflictOf, type Booking, type Slot } from "./services/booking";
+
+const ATTEMPT_STORAGE_PREFIX = "hsb:booking-attempt:";
 
 export type Attempt = {
   idempotencyKey: string;
@@ -209,4 +212,46 @@ export function bookingFailedAction(error: unknown): BookingAction {
 export function withoutTakenSlots(slots: Slot[], takenSlots: TakenSlots, date: string) {
   const taken = takenSlots[date] ?? [];
   return slots.filter((slot) => !taken.includes(slot.start));
+}
+
+const attemptSchema = z.object({
+  idempotencyKey: z.uuid(),
+  serviceId: z.string(),
+  date: z.string(),
+  slot: z.object({ start: z.string(), end: z.string() }),
+  email: z.string(),
+  startsAt: z.string(),
+});
+
+function attemptStorageKey(serviceId: string) {
+  return `${ATTEMPT_STORAGE_PREFIX}${serviceId}`;
+}
+
+// sessionStorage can throw (blocked storage, quota) or hold an old shape. Booking still
+// works without it; only recovery after a refresh is lost.
+export function loadAttempt(serviceId: string): Attempt | null {
+  try {
+    const stored = sessionStorage.getItem(attemptStorageKey(serviceId));
+    if (!stored) return null;
+    const parsed = attemptSchema.safeParse(JSON.parse(stored));
+    return parsed.success && parsed.data.serviceId === serviceId ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveAttempt(attempt: Attempt) {
+  try {
+    sessionStorage.setItem(attemptStorageKey(attempt.serviceId), JSON.stringify(attempt));
+  } catch {
+    // Not saved: the booking goes ahead, it just can't be resumed after a refresh.
+  }
+}
+
+export function clearAttempt(serviceId: string) {
+  try {
+    sessionStorage.removeItem(attemptStorageKey(serviceId));
+  } catch {
+    // Nothing was saved if storage is unavailable.
+  }
 }

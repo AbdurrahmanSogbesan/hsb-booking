@@ -1,7 +1,7 @@
 import { skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/shared/utils/apiClient";
 import { toDateKey } from "@/shared/utils/datetime";
-import type { Attempt } from "../bookingFlow";
+import { clearAttempt, isBookingRefused, saveAttempt, type Attempt } from "../bookingFlow";
 import { createBooking, getCalendar, getSlots } from "../services/booking";
 
 const MAX_BOOKING_RETRIES = 2;
@@ -72,6 +72,12 @@ export function useCreateBooking(providerId: string) {
     // did go through, the API returns that booking instead of creating a second one.
     retry: (failureCount, error) =>
       failureCount < MAX_BOOKING_RETRIES && error instanceof ApiError && error.isRetryable,
+    // Kept until the outcome is known, so a refresh mid-booking can retry with the same key.
+    onMutate: (attempt) => saveAttempt(attempt),
+    onSuccess: (_booking, attempt) => clearAttempt(attempt.serviceId),
+    onError: (error, attempt) => {
+      if (isBookingRefused(error)) clearAttempt(attempt.serviceId);
+    },
     onSettled: (_booking, _error, attempt) => {
       void queryClient.invalidateQueries({
         queryKey: availabilityKey(providerId, attempt.serviceId),
