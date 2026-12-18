@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function BrowseLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <header className="sticky top-0 z-20 bg-canvas/80 backdrop-blur-lg backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:bg-canvas [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none">
+      <header className="sticky top-0 z-20 bg-canvas/80 backdrop-blur-lg backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:bg-canvas [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none">
         <div className="mx-auto flex h-16 w-full max-w-page items-center px-4 sm:px-6">
           <Link
             href="/"
