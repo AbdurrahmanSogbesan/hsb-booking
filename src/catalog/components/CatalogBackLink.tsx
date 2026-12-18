@@ -32,8 +32,20 @@ export function RememberCatalogHref({ href }: { href: string }) {
   return null;
 }
 
-export function CatalogBackLink() {
+export function CatalogBackLink({ variant = "text" }: { variant?: "text" | "overlay" }) {
   const href = useSyncExternalStore(subscribe, readCatalogHref, () => "/");
+
+  if (variant === "overlay") {
+    return (
+      <Link
+        href={href}
+        aria-label="All services"
+        className="absolute top-3 left-3 grid size-9 place-items-center rounded-full bg-white/90 text-ink shadow-sm"
+      >
+        <ChevronLeft aria-hidden className="size-5" />
+      </Link>
+    );
+  }
 
   return (
     <Link
@@ -41,7 +53,7 @@ export function CatalogBackLink() {
       className="-ml-2 inline-flex items-center gap-1 rounded-control px-2 py-1.5 text-sm font-medium text-ink-muted hover:text-ink"
     >
       <ChevronLeft aria-hidden className="size-4" />
-      Back to services
+      All services
     </Link>
   );
 }
