@@ -157,9 +157,7 @@ export function ServiceDetails({ serviceId, renderNextAvailable }: ServiceDetail
       <div className="fixed inset-x-0 bottom-0 z-10 flex items-center justify-between gap-3 border-t border-line bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 lg:hidden">
         <div>
           <p className="text-[1.0625rem] font-semibold">{price}</p>
-          <p className="mt-0.5 text-[0.8125rem] text-ink-muted">
-            {APPOINTMENT_MINUTES}-minute appointment
-          </p>
+          <p className="mt-0.5 text-[0.8125rem] text-ink-muted">{APPOINTMENT_MINUTES} min</p>
         </div>
         <Link href={bookHref} className={buttonStyles({ pressable: true })}>
           Book appointment
