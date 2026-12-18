@@ -368,10 +368,14 @@ export function BookingFlowSkeleton() {
       <ProgressSteps current={0} />
       <div className="mt-6 grid gap-8 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-10">
         <div className="space-y-8">
-          <Skeleton className="h-9 w-3/4" />
+          {/* The heading wraps to two lines on phones. */}
+          <div className="space-y-2 sm:space-y-0">
+            <Skeleton className="h-6 w-full sm:h-9 sm:w-3/4" />
+            <Skeleton className="h-6 w-1/2 sm:hidden" />
+          </div>
           <AvailabilityCalendarSkeleton />
         </div>
-        <Skeleton className="hidden h-64 rounded-card lg:block" />
+        <Skeleton className="hidden h-72 rounded-card lg:block" />
       </div>
     </div>
   );
