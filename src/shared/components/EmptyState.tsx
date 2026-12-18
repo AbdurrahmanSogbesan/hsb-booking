@@ -35,7 +35,7 @@ export function EmptyState({
       )}
       <Heading className="text-lg font-semibold tracking-[-0.01em]">{title}</Heading>
       {description && (
-        <p className="mt-1.5 max-w-[34ch] text-sm leading-normal text-ink-muted">{description}</p>
+        <p className="mt-1.5 max-w-[34ch] text-sm leading-normal text-pretty text-ink-muted">{description}</p>
       )}
       {action && <div className="mt-4.5 flex flex-col items-center">{action}</div>}
     </div>
