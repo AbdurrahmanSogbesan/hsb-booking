@@ -5,12 +5,12 @@ import { Skeleton } from "@/shared/components/Skeleton";
 import { isRetryingAfterError } from "@/shared/utils/queryClient";
 import { useProvider } from "../hooks/catalog";
 
-type ProviderCardProps = {
+type ProviderDetailsProps = {
   providerId: string;
   name: string;
 };
 
-export function ProviderCard({ providerId, name }: ProviderCardProps) {
+export function ProviderDetails({ providerId, name }: ProviderDetailsProps) {
   const providerQuery = useProvider(providerId);
   const { data: provider, isError, refetch } = providerQuery;
   const isRetrying = isRetryingAfterError(providerQuery);
@@ -64,7 +64,7 @@ export function ProviderCard({ providerId, name }: ProviderCardProps) {
   );
 }
 
-export function ProviderCardSkeleton() {
+export function ProviderDetailsSkeleton() {
   return (
     <>
       <div className="mt-3.5 flex items-center gap-3.5">

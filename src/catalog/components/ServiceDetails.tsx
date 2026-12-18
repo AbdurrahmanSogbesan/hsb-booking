@@ -13,7 +13,7 @@ import { isRetryingAfterError } from "@/shared/utils/queryClient";
 import { cn, formatPrice } from "@/shared/utils/utils";
 import { useService } from "../hooks/catalog";
 import { CatalogBackLink } from "./CatalogBackLink";
-import { ProviderCard, ProviderCardSkeleton } from "./ProviderCard";
+import { ProviderDetails, ProviderDetailsSkeleton } from "./ProviderDetails";
 import { ServiceGallery } from "./ServiceGallery";
 
 // The API has no duration field; every bookable slot is 30 minutes.
@@ -113,7 +113,7 @@ export function ServiceDetails({ serviceId, renderNextAvailable }: ServiceDetail
             <h2 id="provider-heading" className={SECTION_HEADING_CLASSES}>
               About the provider
             </h2>
-            <ProviderCard providerId={providerId} name={service.provider.name} />
+            <ProviderDetails providerId={providerId} name={service.provider.name} />
           </section>
 
           <section aria-labelledby="steps-heading" className="mt-7">
@@ -232,7 +232,7 @@ export function ServiceDetailsSkeleton() {
           </div>
           <div className="mt-7">
             <Skeleton className="h-7 w-44" />
-            <ProviderCardSkeleton />
+            <ProviderDetailsSkeleton />
           </div>
         </div>
         <div className={CARD_CLASSES}>
