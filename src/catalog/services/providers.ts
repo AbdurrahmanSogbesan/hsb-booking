@@ -1,5 +1,4 @@
-import { cache } from "react";
-import { apiGet, retryTransient } from "@/shared/utils/apiClient";
+import { apiGet } from "@/shared/utils/apiClient";
 import type { Category } from "./catalog";
 
 // The API also returns `availability`, but its items are always empty objects.
@@ -10,6 +9,6 @@ export type Provider = {
   serviceCategories: Category[];
 };
 
-export const getProvider = cache((id: string) =>
-  retryTransient(() => apiGet<Provider>(`/providers/${id}`)),
-);
+export function getProvider(id: string) {
+  return apiGet<Provider>(`/providers/${id}`);
+}

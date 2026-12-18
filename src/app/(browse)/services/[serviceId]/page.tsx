@@ -1,18 +1,15 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { CatalogBackLink, getService, ServiceDetails, ServiceDetailsSkeleton } from "@/catalog";
+import { CatalogBackLink, isServiceId, ServiceDetails, ServiceDetailsSkeleton } from "@/catalog";
 
-export async function generateMetadata({
-  params,
-}: PageProps<"/services/[serviceId]">): Promise<Metadata> {
+// The service name replaces this once it loads in the browser.
+export const metadata: Metadata = { title: "Service" };
+
+async function ServiceContent({ params }: { params: Promise<{ serviceId: string }> }) {
   const { serviceId } = await params;
-  try {
-    const service = await getService(serviceId);
-    return { title: service?.name ?? "Service not found" };
-  } catch {
-    // The page shows the error; the tab keeps the default title instead of going blank.
-    return {};
-  }
+  if (!isServiceId(serviceId)) notFound();
+  return <ServiceDetails serviceId={serviceId} />;
 }
 
 export default function ServicePage({ params }: PageProps<"/services/[serviceId]">) {
@@ -22,9 +19,7 @@ export default function ServicePage({ params }: PageProps<"/services/[serviceId]
         <CatalogBackLink />
       </div>
       <Suspense fallback={<ServiceDetailsSkeleton />}>
-        {params.then(({ serviceId }) => (
-          <ServiceDetails serviceId={serviceId} />
-        ))}
+        <ServiceContent params={params} />
       </Suspense>
     </div>
   );

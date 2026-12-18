@@ -1,22 +1,48 @@
+"use client";
+
+import { SearchX } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { buttonStyles } from "@/shared/components/Button";
+import { EmptyState } from "@/shared/components/EmptyState";
+import { ErrorState } from "@/shared/components/ErrorState";
 import { Skeleton } from "@/shared/components/Skeleton";
+import { ApiError } from "@/shared/utils/apiClient";
 import { cn, formatPrice } from "@/shared/utils/utils";
-import { getService } from "../services/catalog";
-import { getProvider } from "../services/providers";
-import { ProviderCard } from "./ProviderCard";
+import { useService } from "../hooks/catalog";
+import { ProviderCard, ProviderCardSkeleton } from "./ProviderCard";
 import { ServiceGallery } from "./ServiceGallery";
 
-export async function ServiceDetails({ serviceId }: { serviceId: string }) {
-  const service = await getService(serviceId);
-  if (!service) notFound();
+export function ServiceDetails({ serviceId }: { serviceId: string }) {
+  const { data: service, error, refetch } = useService(serviceId);
+
+  if (!service) {
+    if (!error) return <ServiceDetailsSkeleton />;
+
+    // notFound() only works on the server, so an API 404 renders the same UI here.
+    if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
+      return (
+        <>
+          <title>Service not found | HSB Booking</title>
+          <meta name="robots" content="noindex" />
+          <ServiceNotFound />
+        </>
+      );
+    }
+
+    return (
+      <ErrorState
+        title="This service didn't load"
+        description="The server is slow or had a problem. Try again in a moment."
+        onRetry={() => refetch()}
+      />
+    );
+  }
 
   const price = formatPrice(service.priceKobo);
 
   return (
     <div className="grid gap-8 pb-20 lg:grid-cols-2 lg:gap-12 lg:pb-0">
+      <title>{`${service.name} | HSB Booking`}</title>
       <div className="space-y-6">
         <ServiceGallery name={service.name} imageUrls={service.imageUrls} />
         <div className="fixed inset-x-0 bottom-0 z-10 flex items-center justify-between gap-4 border-t border-line bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:block lg:rounded-card lg:border lg:p-5">
@@ -49,34 +75,26 @@ export async function ServiceDetails({ serviceId }: { serviceId: string }) {
           <h2 id="provider-heading" className="mb-3 text-lg font-semibold">
             Provider
           </h2>
-          <Suspense fallback={<ProviderCardSkeleton />}>
-            <ProviderSection providerId={service.provider.id} name={service.provider.name} />
-          </Suspense>
+          <ProviderCard providerId={service.provider.id} name={service.provider.name} />
         </section>
       </div>
     </div>
   );
 }
 
-// The provider id only comes with the service, so this loads after it and
-// streams in on its own. A failure is shown in the card, not the error page.
-async function ProviderSection({ providerId, name }: { providerId: string; name: string }) {
-  const provider = await getProvider(providerId).catch(() => null);
-  return <ProviderCard name={name} provider={provider} />;
-}
-
-function ProviderCardSkeleton() {
+export function ServiceNotFound() {
   return (
-    <div className="space-y-5 rounded-card border border-line bg-white p-5">
-      <div className="flex items-center gap-3">
-        <Skeleton className="size-11 rounded-full" />
-        <Skeleton className="h-5 w-40" />
-      </div>
-      <div className="flex gap-2">
-        <Skeleton className="h-7 w-28 rounded-full" />
-        <Skeleton className="h-7 w-24 rounded-full" />
-      </div>
-    </div>
+    <EmptyState
+      icon={<SearchX className="size-6" />}
+      headingLevel="h1"
+      title="We couldn't find that service"
+      description="It may have been removed, or the link may be wrong."
+      action={
+        <Link href="/" className={buttonStyles({ variant: "secondary" })}>
+          Browse services
+        </Link>
+      }
+    />
   );
 }
 

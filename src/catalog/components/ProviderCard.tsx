@@ -1,18 +1,16 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
 import { ErrorState } from "@/shared/components/ErrorState";
-import type { Provider } from "../services/providers";
+import { Skeleton } from "@/shared/components/Skeleton";
+import { useProvider } from "../hooks/catalog";
 
 type ProviderCardProps = {
+  providerId: string;
   name: string;
-  provider: Provider | null;
 };
 
-export function ProviderCard({ name, provider }: ProviderCardProps) {
-  const router = useRouter();
-  const [isRetrying, startRetry] = useTransition();
+export function ProviderCard({ providerId, name }: ProviderCardProps) {
+  const { data: provider, isError, refetch } = useProvider(providerId);
 
   return (
     <div className="rounded-card border border-line bg-white p-5">
@@ -42,16 +40,35 @@ export function ProviderCard({ name, provider }: ProviderCardProps) {
             </ul>
           </div>
         )
-      ) : (
+      ) : isError ? (
         <ErrorState
           layout="inline"
           title="Provider details didn't load"
           description="The service is still available to book."
-          onRetry={() => startRetry(() => router.refresh())}
-          isRetrying={isRetrying}
+          onRetry={() => refetch()}
           className="mt-5"
         />
+      ) : (
+        <div className="mt-5 flex gap-2">
+          <Skeleton className="h-7 w-28 rounded-full" />
+          <Skeleton className="h-7 w-24 rounded-full" />
+        </div>
       )}
+    </div>
+  );
+}
+
+export function ProviderCardSkeleton() {
+  return (
+    <div className="space-y-5 rounded-card border border-line bg-white p-5">
+      <div className="flex items-center gap-3">
+        <Skeleton className="size-11 rounded-full" />
+        <Skeleton className="h-5 w-40" />
+      </div>
+      <div className="flex gap-2">
+        <Skeleton className="h-7 w-28 rounded-full" />
+        <Skeleton className="h-7 w-24 rounded-full" />
+      </div>
     </div>
   );
 }
