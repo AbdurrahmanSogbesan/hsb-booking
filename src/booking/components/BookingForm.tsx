@@ -16,6 +16,7 @@ function emailError(value: string) {
 
 type BookingFormProps = {
   ref: Ref<HTMLFormElement>;
+  confirmLabel: string;
   email: string;
   onEmailChange: (email: string) => void;
   onSubmit: (email: string) => void;
@@ -27,6 +28,7 @@ type BookingFormProps = {
 
 export function BookingForm({
   ref,
+  confirmLabel,
   email,
   onEmailChange,
   onSubmit,
@@ -127,7 +129,11 @@ export function BookingForm({
       </div>
 
       {rejection && !(rejection.reason === "invalid" && serverEmailError) && (
-        <div role="alert" tabIndex={-1} className="flex gap-3 rounded-control bg-danger-soft p-4 text-sm">
+        <div
+          role="alert"
+          tabIndex={-1}
+          className="flex gap-3 rounded-control bg-danger-soft p-4 text-sm"
+        >
           <CircleAlert aria-hidden className="size-5 shrink-0 text-danger" />
           <div>
             <p className="font-semibold">We couldn&apos;t book this time</p>
@@ -141,8 +147,14 @@ export function BookingForm({
       )}
 
       <div className="space-y-3">
-        <Button type="submit" size="lg" fullWidth isLoading={isSubmitting} className="sm:w-auto">
-          {isSubmitting ? "Booking…" : "Confirm booking"}
+        <Button
+          type="submit"
+          size="lg"
+          fullWidth
+          pressable
+          isLoading={isSubmitting}
+        >
+          {isSubmitting ? "Booking…" : confirmLabel}
         </Button>
         {/* Announced by the flow's live region, so this line isn't one itself. */}
         {isRetrying && (

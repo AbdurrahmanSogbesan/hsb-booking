@@ -6,7 +6,7 @@ import { flushSync } from "react-dom";
 import { Button } from "@/shared/components/Button";
 import { Skeleton } from "@/shared/components/Skeleton";
 import { formatDateTime } from "@/shared/utils/datetime";
-import { cn } from "@/shared/utils/utils";
+import { cn, formatPrice } from "@/shared/utils/utils";
 import {
   type Attempt,
   type BookingAction,
@@ -71,6 +71,9 @@ function announcementFor(state: BookingState, isRetrying: boolean) {
   }
 }
 
+// Tailwind's lg breakpoint.
+const DESKTOP_QUERY = "(min-width: 64rem)";
+
 const headingClass = "text-title font-semibold sm:text-[1.75rem] sm:tracking-[-0.02em]";
 
 export function BookingFlow({ service }: { service: BookableService }) {
@@ -90,6 +93,12 @@ export function BookingFlow({ service }: { service: BookableService }) {
   useEffect(() => {
     if (shownView.current === view) return;
     shownView.current = view;
+    // From lg up the email field takes focus instead. Phones keep the heading, so the keyboard
+    // doesn't open over the summary.
+    if (view === "details" && window.matchMedia(DESKTOP_QUERY).matches) {
+      formRef.current?.querySelector<HTMLInputElement>('input[type="email"]')?.focus();
+      return;
+    }
     headingRef.current?.focus();
   }, [view]);
 
@@ -154,7 +163,9 @@ export function BookingFlow({ service }: { service: BookableService }) {
               <h1 ref={headingRef} tabIndex={-1} className={headingClass}>
                 Your details
               </h1>
-              <p className="mt-2 text-ink-muted">Enter your email to confirm the booking.</p>
+              <p className="mt-1.5 text-[0.9375rem] text-ink-muted">
+                Last step. Check your booking and add your email.
+              </p>
             </div>
             <BookingSummary
               service={service}
@@ -168,9 +179,14 @@ export function BookingFlow({ service }: { service: BookableService }) {
               }}
               className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
             />
-            <div className="lg:col-start-1 lg:max-w-md">
+            <div className="lg:col-start-1 lg:mt-1 lg:max-w-[27.5rem]">
               <BookingForm
                 ref={formRef}
+                confirmLabel={
+                  service.priceKobo === 0
+                    ? "Confirm booking"
+                    : `Confirm booking · ${formatPrice(service.priceKobo)}`
+                }
                 email={state.email}
                 onEmailChange={(email) => dispatch({ type: "SET_EMAIL", email })}
                 onSubmit={submit}
