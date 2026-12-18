@@ -193,8 +193,8 @@ export function nextAttempt(state: DetailsState, email: string): Attempt {
   return { idempotencyKey: crypto.randomUUID(), serviceId, date, slot, email, startsAt };
 }
 
-// Only a 4xx proves no booking was made. A timeout, lost connection or 5xx may still
-// have created it.
+// A 4xx other than 429 means the API refused the booking. A timeout, lost connection or
+// 5xx may still have created it, and a 429 is worth retrying with the same key.
 export function isBookingRefused(error: unknown): error is ApiError {
   return error instanceof ApiError && !error.isRetryable;
 }

@@ -2,6 +2,7 @@ import axios, { type AxiosRequestConfig } from "axios";
 
 const API_PREFIX = "/api/v1/fe/hiring";
 const REQUEST_TIMEOUT_MS = 10_000;
+const TOO_MANY_REQUESTS = 429;
 
 export type ApiErrorKind = "http" | "timeout" | "network";
 export type FieldErrors = Record<string, string[]>;
@@ -36,8 +37,9 @@ export class ApiError extends Error {
     this.fieldErrors = fieldErrors;
   }
 
+  // A 429 is rejected before the request is processed, so it is as safe to retry as a 5xx.
   get isRetryable() {
-    return this.kind !== "http" || (this.status ?? 0) >= 500;
+    return this.kind !== "http" || this.status === TOO_MANY_REQUESTS || (this.status ?? 0) >= 500;
   }
 }
 
