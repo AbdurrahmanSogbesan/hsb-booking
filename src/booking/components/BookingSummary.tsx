@@ -32,7 +32,7 @@ type BookingSummaryProps = {
   className?: string;
 };
 
-export function slotTimeRange(date: string, slot: Slot) {
+function slotTimeRange(date: string, slot: Slot) {
   return formatTimeRange(providerDateTime(date, slot.start), providerDateTime(date, slot.end));
 }
 

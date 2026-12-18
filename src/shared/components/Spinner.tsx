@@ -1,15 +1,7 @@
 import { LoaderCircle } from "lucide-react";
-import { cn } from "../utils/utils";
 
-type SpinnerProps = {
-  label?: string;
-  className?: string;
-};
-
-export function Spinner({ label, className }: SpinnerProps) {
-  const icon = (
-    <LoaderCircle aria-hidden className={cn("size-4 shrink-0 animate-spin", className)} />
-  );
+export function Spinner({ label }: { label?: string }) {
+  const icon = <LoaderCircle aria-hidden className="size-4 shrink-0 animate-spin" />;
 
   if (!label) return icon;
 

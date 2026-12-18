@@ -7,9 +7,8 @@ import { Spinner } from "./Spinner";
 type ErrorStateProps = {
   title: string;
   description?: string;
-  onRetry?: () => void;
+  onRetry: () => void;
   isRetrying?: boolean;
-  retryLabel?: string;
   layout?: "block" | "inline";
   className?: string;
 };
@@ -19,7 +18,6 @@ export function ErrorState({
   description,
   onRetry,
   isRetrying = false,
-  retryLabel = "Try again",
   layout = "block",
   className,
 }: ErrorStateProps) {
@@ -41,16 +39,14 @@ export function ErrorState({
       >
         <CircleAlert aria-hidden className="size-4 shrink-0 text-ink-muted" />
         <p className="flex-1 text-ink-muted">{title}</p>
-        {onRetry && (
-          <button
-            type="button"
-            {...retryProps}
-            className="-my-1.5 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control font-medium text-wine hover:underline aria-disabled:no-underline"
-          >
-            {isRetrying && <Spinner />}
-            {retryLabel}
-          </button>
-        )}
+        <button
+          type="button"
+          {...retryProps}
+          className="-my-1.5 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control font-medium text-wine hover:underline aria-disabled:no-underline"
+        >
+          {isRetrying && <Spinner />}
+          Try again
+        </button>
       </div>
     );
   }
@@ -63,12 +59,10 @@ export function ErrorState({
         title={title}
         description={description}
         action={
-          onRetry && (
-            <Button pressable {...retryProps}>
-              {isRetrying ? <Spinner /> : <RotateCcw aria-hidden className="size-4" />}
-              {retryLabel}
-            </Button>
-          )
+          <Button pressable {...retryProps}>
+            {isRetrying ? <Spinner /> : <RotateCcw aria-hidden className="size-4" />}
+            Try again
+          </Button>
         }
       />
     </div>

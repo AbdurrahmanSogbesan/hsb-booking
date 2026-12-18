@@ -27,7 +27,7 @@ const BOOKING_STEPS = [
 
 type ServiceDetailsProps = {
   serviceId: string;
-  renderNextAvailable?: (providerId: string, layout: "card" | "fact") => ReactNode;
+  renderNextAvailable: (providerId: string, layout: "card" | "fact") => ReactNode;
 };
 
 export function ServiceDetails({ serviceId, renderNextAvailable }: ServiceDetailsProps) {
@@ -96,9 +96,7 @@ export function ServiceDetails({ serviceId, renderNextAvailable }: ServiceDetail
           </div>
 
           <ul className={FACTS_CLASSES}>
-            {renderNextAvailable && (
-              <li className="empty:hidden lg:hidden">{renderNextAvailable(providerId, "fact")}</li>
-            )}
+            <li className="empty:hidden lg:hidden">{renderNextAvailable(providerId, "fact")}</li>
             <li className="flex items-center gap-3">
               <Clock aria-hidden className="size-5 shrink-0 text-wine" />
               {APPOINTMENT_MINUTES}-minute appointment
@@ -143,7 +141,7 @@ export function ServiceDetails({ serviceId, renderNextAvailable }: ServiceDetail
               · {APPOINTMENT_MINUTES} min
             </span>
           </p>
-          {renderNextAvailable?.(providerId, "card")}
+          {renderNextAvailable(providerId, "card")}
           <Link
             href={bookHref}
             className={cn(buttonStyles({ size: "lg", fullWidth: true, pressable: true }), "mt-4")}

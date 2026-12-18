@@ -6,7 +6,7 @@ const MAX_PRICE_NAIRA = 5_000_000;
 const PRICE_PATTERN = /^\d+(\.\d{1,2})?$/;
 
 export type PriceField = "min" | "max";
-export type PriceError = { field: PriceField; message: string };
+type PriceError = { field: PriceField; message: string };
 
 export type CatalogQuery = {
   categorySlugs: string[];

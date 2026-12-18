@@ -1,12 +1,10 @@
-import { tzName, tzOffset } from "@date-fns/tz";
+import { tzOffset } from "@date-fns/tz";
 
 export const PROVIDER_TIME_ZONE = "Africa/Lagos";
 
 // Intl (and so tzName) only offers "GMT+1" as the short name for Africa/Lagos in en-US.
 // Lagos has no daylight saving, so the abbreviation never changes.
 export const PROVIDER_TIME_ZONE_LABEL = "WAT";
-
-export const PROVIDER_TIME_ZONE_NAME = tzName(PROVIDER_TIME_ZONE, new Date(Date.UTC(2026, 0, 1)));
 
 const MS_PER_MINUTE = 60_000;
 
@@ -84,7 +82,7 @@ export function formatDayMonth(date: Date) {
   return `${weekday}, ${day} ${month}`;
 }
 
-export function formatShortDay(date: Date) {
+function formatShortDay(date: Date) {
   const { weekday, day, month, year } = partsOf(shortDateParts, date);
   return `${weekday}, ${day} ${month} ${year}`;
 }

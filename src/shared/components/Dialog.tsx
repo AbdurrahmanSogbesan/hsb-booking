@@ -11,8 +11,7 @@ type DialogProps = {
   title: string;
   description?: string;
   children: ReactNode;
-  footer?: ReactNode;
-  placement?: "center" | "sheet" | "fullscreen";
+  placement: "sheet" | "fullscreen";
 };
 
 export function Dialog({
@@ -22,8 +21,7 @@ export function Dialog({
   title,
   description,
   children,
-  footer,
-  placement = "center",
+  placement,
 }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -57,8 +55,6 @@ export function Dialog({
         isFullscreen
           ? "m-0 h-dvh max-h-none w-full max-w-none bg-ink text-white"
           : "max-h-[85dvh] bg-white text-ink shadow-xl backdrop:bg-ink/40",
-        placement === "center" &&
-          "m-auto w-[calc(100%-2rem)] max-w-md rounded-card transition-[opacity,scale] duration-200 starting:scale-95 starting:opacity-0",
         placement === "sheet" &&
           "mx-0 mt-auto mb-0 w-full max-w-none rounded-t-card transition-transform duration-300 ease-out starting:translate-y-full sm:m-auto sm:w-[calc(100%-2rem)] sm:max-w-md sm:rounded-card sm:starting:translate-y-0",
       )}
@@ -94,7 +90,6 @@ export function Dialog({
             </button>
           </div>
           <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
-          {footer && <div className="border-t border-line px-5 py-4">{footer}</div>}
         </div>
       )}
     </dialog>

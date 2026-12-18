@@ -21,7 +21,7 @@ export type ServiceSummary = {
 
 export type Service = ServiceSummary & { category: Category };
 
-export type Pagination = {
+type Pagination = {
   total: number;
   perPage: number;
   page: number;

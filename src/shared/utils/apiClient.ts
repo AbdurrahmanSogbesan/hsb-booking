@@ -1,4 +1,4 @@
-import axios, { type AxiosRequestConfig } from "axios";
+import axios from "axios";
 
 const API_PREFIX = "/api/v1/fe/hiring";
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -8,9 +8,7 @@ export type ApiErrorKind = "http" | "timeout" | "network";
 export type FieldErrors = Record<string, string[]>;
 
 type ApiErrorBody = {
-  statusCode?: number;
   message?: unknown;
-  code?: unknown;
   errors?: unknown;
 };
 
@@ -18,22 +16,19 @@ type ApiErrorOptions = {
   kind: ApiErrorKind;
   message: string;
   status?: number;
-  code?: string;
   fieldErrors?: FieldErrors;
 };
 
 export class ApiError extends Error {
   readonly kind: ApiErrorKind;
   readonly status?: number;
-  readonly code?: string;
   readonly fieldErrors?: FieldErrors;
 
-  constructor({ kind, message, status, code, fieldErrors }: ApiErrorOptions) {
+  constructor({ kind, message, status, fieldErrors }: ApiErrorOptions) {
     super(message);
     this.name = "ApiError";
     this.kind = kind;
     this.status = status;
-    this.code = code;
     this.fieldErrors = fieldErrors;
   }
 
@@ -66,7 +61,6 @@ function toApiError(error: unknown): unknown {
         typeof body.message === "string"
           ? body.message
           : `Request failed with status ${error.response.status}`,
-      code: typeof body.code === "string" ? body.code : undefined,
       fieldErrors: isFieldErrors(body.errors) ? body.errors : undefined,
     });
   }
@@ -96,16 +90,12 @@ apiClient.interceptors.response.use(undefined, (error) =>
   Promise.reject(toApiError(error)),
 );
 
-export async function apiGet<T>(url: string, config?: AxiosRequestConfig) {
-  const response = await apiClient.get<T>(url, config);
+export async function apiGet<T>(url: string) {
+  const response = await apiClient.get<T>(url);
   return response.data;
 }
 
-export async function apiPost<T>(
-  url: string,
-  body: unknown,
-  config?: AxiosRequestConfig,
-) {
-  const response = await apiClient.post<T>(url, body, config);
+export async function apiPost<T>(url: string, body: unknown) {
+  const response = await apiClient.post<T>(url, body);
   return response.data;
 }

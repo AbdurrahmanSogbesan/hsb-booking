@@ -25,7 +25,3 @@ export function formatPrice(priceKobo: number) {
 export function nairaToKobo(naira: number) {
   return Math.round(naira * KOBO_PER_NAIRA);
 }
-
-export function koboToNaira(priceKobo: number) {
-  return priceKobo / KOBO_PER_NAIRA;
-}
