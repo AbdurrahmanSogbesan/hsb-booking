@@ -94,6 +94,23 @@ apiClient.interceptors.response.use(undefined, (error) =>
   Promise.reject(toApiError(error)),
 );
 
+const SERVER_RETRIES = 2;
+const SERVER_RETRY_DELAY_MS = 300;
+
+// For reads in Server Components, which have no TanStack Query retries.
+// The API returns random 503s, and one would otherwise fail the whole page.
+export async function retryTransient<T>(request: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await request();
+    } catch (error) {
+      const retryable = error instanceof ApiError && error.isRetryable;
+      if (!retryable || attempt >= SERVER_RETRIES) throw error;
+      await new Promise((resolve) => setTimeout(resolve, SERVER_RETRY_DELAY_MS * (attempt + 1)));
+    }
+  }
+}
+
 export async function apiGet<T>(url: string, config?: AxiosRequestConfig) {
   const response = await apiClient.get<T>(url, config);
   return response.data;
