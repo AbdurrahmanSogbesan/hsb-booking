@@ -103,9 +103,9 @@ export function AvailabilityCalendar({
       return (
         <ErrorState
           layout="inline"
-          title="Available dates didn't load"
-          description="The server is slow or had a problem. Try again in a moment."
+          title="Available dates didn't load."
           onRetry={() => nextAvailable.refetch()}
+          isRetrying={nextAvailable.isFetching}
         />
       );
     }
@@ -167,8 +167,9 @@ export function AvailabilityCalendar({
       {calendar.isError && (
         <ErrorState
           layout="inline"
-          title="Availability for this month didn't load"
+          title="Available dates didn't load."
           onRetry={() => calendar.refetch()}
+          isRetrying={calendar.isFetching}
         />
       )}
       {calendar.isSuccess && !hasOpenDays && (

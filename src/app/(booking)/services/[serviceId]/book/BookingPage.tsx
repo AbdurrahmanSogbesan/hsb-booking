@@ -10,7 +10,7 @@ import { ApiError } from "@/shared/utils/apiClient";
 
 // The app layer joins the two modules: catalog loads the service, booking books it.
 export function BookingPage({ serviceId }: { serviceId: string }) {
-  const { data: service, error, refetch } = useService(serviceId);
+  const { data: service, error, isFetching, refetch } = useService(serviceId);
 
   if (service) {
     return (
@@ -37,9 +37,10 @@ export function BookingPage({ serviceId }: { serviceId: string }) {
         </>
       ) : (
         <ErrorState
-          title="This service didn't load"
-          description="The server is slow or had a problem. Try again in a moment."
+          title="We couldn't load booking"
+          description="This is usually brief. Try again in a moment."
           onRetry={() => refetch()}
+          isRetrying={isFetching}
         />
       )}
     </div>

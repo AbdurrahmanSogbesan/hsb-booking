@@ -77,8 +77,9 @@ export function SlotPicker({
       ) : slots.isError ? (
         <ErrorState
           layout="inline"
-          title="Times for this day didn't load"
+          title="Times didn't load."
           onRetry={() => slots.refetch()}
+          isRetrying={slots.isFetching}
         />
       ) : openSlots.length === 0 ? (
         <p className="rounded-control bg-blush p-4 text-sm">

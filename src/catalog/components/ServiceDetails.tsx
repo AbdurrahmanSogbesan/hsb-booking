@@ -1,6 +1,6 @@
 "use client";
 
-import { SearchX } from "lucide-react";
+import { CalendarX } from "lucide-react";
 import Link from "next/link";
 import { buttonStyles } from "@/shared/components/Button";
 import { EmptyState } from "@/shared/components/EmptyState";
@@ -13,7 +13,7 @@ import { ProviderCard, ProviderCardSkeleton } from "./ProviderCard";
 import { ServiceGallery } from "./ServiceGallery";
 
 export function ServiceDetails({ serviceId }: { serviceId: string }) {
-  const { data: service, error, refetch } = useService(serviceId);
+  const { data: service, error, isFetching, refetch } = useService(serviceId);
 
   if (!service) {
     if (!error) return <ServiceDetailsSkeleton />;
@@ -30,9 +30,10 @@ export function ServiceDetails({ serviceId }: { serviceId: string }) {
 
     return (
       <ErrorState
-        title="This service didn't load"
-        description="The server is slow or had a problem. Try again in a moment."
+        title="We couldn't load this service"
+        description="This is usually brief. Try again in a moment."
         onRetry={() => refetch()}
+        isRetrying={isFetching}
       />
     );
   }
@@ -86,10 +87,10 @@ export function ServiceNotFound() {
     <>
       <title>Service not found | HSB Booking</title>
       <EmptyState
-        icon={<SearchX className="size-6" />}
+        icon={<CalendarX className="size-6" />}
         headingLevel="h1"
-        title="We couldn't find that service"
-        description="It may have been removed, or the link may be wrong."
+        title="This service isn't available"
+        description="It may have been removed, or the link is wrong."
         action={
           <Link href="/" className={buttonStyles({ variant: "secondary" })}>
             Browse services

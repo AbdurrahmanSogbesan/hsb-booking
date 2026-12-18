@@ -10,7 +10,7 @@ type ProviderCardProps = {
 };
 
 export function ProviderCard({ providerId, name }: ProviderCardProps) {
-  const { data: provider, isError, refetch } = useProvider(providerId);
+  const { data: provider, isError, isFetching, refetch } = useProvider(providerId);
 
   return (
     <div className="rounded-card border border-line bg-white p-5">
@@ -43,9 +43,9 @@ export function ProviderCard({ providerId, name }: ProviderCardProps) {
       ) : isError ? (
         <ErrorState
           layout="inline"
-          title="Provider details didn't load"
-          description="The service is still available to book."
+          title="Provider details didn't load."
           onRetry={() => refetch()}
+          isRetrying={isFetching}
           className="mt-5"
         />
       ) : (
