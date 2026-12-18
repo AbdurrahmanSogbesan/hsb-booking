@@ -19,6 +19,12 @@ function mainPhotoSizes(count: number) {
   return "(min-width: 1024px) 1104px, 100vw";
 }
 
+function viewAllLabel(count: number) {
+  if (count === 1) return "View photo";
+  if (count === 2) return "View 2 photos";
+  return `Show all ${count} photos`;
+}
+
 export function ServiceGallery({ name, imageUrls }: ServiceGalleryProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [slide, setSlide] = useState(0);
@@ -84,45 +90,47 @@ export function ServiceGallery({ name, imageUrls }: ServiceGalleryProps) {
         )}
       </div>
 
-      <div
-        className={cn(
-          "hidden h-[27.5rem] gap-2 overflow-hidden rounded-card lg:grid",
-          count >= 3 && "grid-cols-[2fr_1fr]",
-          count === 2 && "grid-cols-[3fr_2fr]",
-        )}
-      >
-        {count === 0 ? (
-          <NoPhotos />
-        ) : (
-          <>
-            <PhotoTile
-              url={imageUrls[0]}
-              index={0}
-              count={count}
-              sizes={mainSizes}
-              preload
-              onOpen={openViewer}
-            />
-            {count === 2 && (
-              <PhotoTile url={imageUrls[1]} index={1} count={count} sizes="440px" onOpen={openViewer} />
-            )}
-            {count >= 3 && (
-              <div className="grid min-h-0 gap-2">
-                <PhotoTile url={imageUrls[1]} index={1} count={count} sizes="368px" onOpen={openViewer} />
-                <div className="relative min-h-0">
+      <div className="relative hidden lg:block">
+        <div
+          className={cn(
+            "grid h-[27.5rem] gap-2 overflow-hidden rounded-card",
+            count >= 3 && "grid-cols-[2fr_1fr]",
+            count === 2 && "grid-cols-[3fr_2fr]",
+          )}
+        >
+          {count === 0 ? (
+            <NoPhotos />
+          ) : (
+            <>
+              <PhotoTile
+                url={imageUrls[0]}
+                index={0}
+                count={count}
+                sizes={mainSizes}
+                preload
+                onOpen={openViewer}
+              />
+              {count === 2 && (
+                <PhotoTile url={imageUrls[1]} index={1} count={count} sizes="440px" onOpen={openViewer} />
+              )}
+              {count >= 3 && (
+                <div className="grid min-h-0 gap-2">
+                  <PhotoTile url={imageUrls[1]} index={1} count={count} sizes="368px" onOpen={openViewer} />
                   <PhotoTile url={imageUrls[2]} index={2} count={count} sizes="368px" onOpen={openViewer} />
-                  <button
-                    type="button"
-                    onClick={(event) => openViewer(0, event)}
-                    className="pressable absolute right-3.5 bottom-3.5 inline-flex items-center gap-1.5 rounded-control bg-white px-3 py-2 text-[0.8125rem] font-medium shadow-sm"
-                  >
-                    <Images aria-hidden className="size-4" />
-                    Show all {count} photos
-                  </button>
                 </div>
-              </div>
-            )}
-          </>
+              )}
+            </>
+          )}
+        </div>
+        {count > 0 && (
+          <button
+            type="button"
+            onClick={(event) => openViewer(0, event)}
+            className="pressable absolute right-3.5 bottom-3.5 inline-flex items-center gap-1.5 rounded-control bg-white px-3 py-2 text-[0.8125rem] font-medium shadow-sm"
+          >
+            <Images aria-hidden className="size-4" />
+            {viewAllLabel(count)}
+          </button>
         )}
       </div>
 
@@ -148,7 +156,11 @@ function PhotoTile({ url, index, count, sizes, preload = false, onOpen }: PhotoT
       type="button"
       onClick={(event) => onOpen(index, event)}
       aria-label={`View photo ${index + 1} of ${count}`}
-      className="pressable relative block size-full min-h-0 overflow-hidden bg-blush"
+      className={cn(
+        "pressable relative block size-full min-h-0 overflow-hidden bg-blush",
+        "after:absolute after:inset-0 after:bg-ink after:opacity-0 after:transition-opacity after:duration-150 after:ease-[ease]",
+        "[@media(hover:hover)_and_(pointer:fine)]:cursor-zoom-in [@media(hover:hover)_and_(pointer:fine)]:hover:after:opacity-8",
+      )}
     >
       <Image src={url} alt="" fill preload={preload} sizes={sizes} className="object-cover" />
     </button>
