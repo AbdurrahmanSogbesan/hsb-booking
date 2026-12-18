@@ -15,8 +15,8 @@ export default function NotFound() {
       <EmptyState
         icon={<SearchX className="size-6" />}
         headingLevel="h1"
-        title="Page not found"
-        description="The link may be wrong, or the page may have moved."
+        title="We can't find that page"
+        description="The link may be broken, or the page may have moved."
         action={
           <Link href="/" className={buttonStyles({ variant: "secondary" })}>
             Browse services
