@@ -8,12 +8,26 @@ const geist = Geist({
   subsets: ["latin"],
 });
 
+const siteName = "HSB Booking";
+const description = "Browse beauty services and book an appointment.";
+
 export const metadata: Metadata = {
   title: {
-    default: "HSB Booking",
-    template: "%s | HSB Booking",
+    default: siteName,
+    template: `%s | ${siteName}`,
   },
-  description: "Browse beauty services and book an appointment.",
+  description,
+  openGraph: {
+    type: "website",
+    siteName,
+    title: siteName,
+    description,
+  },
+  twitter: {
+    card: "summary",
+    title: siteName,
+    description,
+  },
 };
 
 export const viewport: Viewport = {
