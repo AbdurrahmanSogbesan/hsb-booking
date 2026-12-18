@@ -10,8 +10,8 @@ export default function BookingError({ retry }: { error: unknown; retry: () => v
   return (
     <div className="mx-auto w-full max-w-page px-4 py-8 sm:px-6 sm:py-12">
       <ErrorState
-        title="We couldn't load booking"
-        description="This is usually brief. Try again in a moment."
+        title="Something went wrong on our side"
+        description="Try again, or browse services."
         onRetry={() => startRetry(retry)}
         isRetrying={isRetrying}
       />

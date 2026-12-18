@@ -9,8 +9,8 @@ export default function BrowseError({ retry }: { error: unknown; retry: () => vo
   return (
     <div className="mx-auto w-full max-w-page px-4 py-8 sm:px-6 sm:py-12">
       <ErrorState
-        title="We couldn't load services"
-        description="This is usually brief. Try again in a moment."
+        title="Something went wrong on our side"
+        description="Try again, or browse services."
         onRetry={() => startRetry(retry)}
         isRetrying={isRetrying}
       />
