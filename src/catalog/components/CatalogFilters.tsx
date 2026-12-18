@@ -197,8 +197,8 @@ function PriceFilter({ query }: { query: CatalogQuery }) {
       <div
         className={cn(
           "flex h-9 items-center rounded-full border text-sm font-medium transition-colors",
-          isActive ? "border-wine bg-blush text-wine" : "border-line-strong bg-white",
-          query.priceError && "border-danger",
+          isActive ? "bg-blush text-wine" : "bg-white",
+          query.priceError ? "border-danger" : isActive ? "border-wine" : "border-line-strong",
         )}
       >
         <button
