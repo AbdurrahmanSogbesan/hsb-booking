@@ -92,9 +92,12 @@ export function AvailabilityCalendar({
   const openingDate = selectedDate ?? nextAvailable.data;
   const month = shownMonth ?? (openingDate ? monthOf(openingDate) : currentMonth);
   const calendar = useCalendar(providerId, serviceId, month.month, month.year);
+  // The current month shows as soon as it loads. If it has nothing open, the calendar moves to
+  // the month the search finds, unless the customer has already changed month.
+  const isFindingOpeningMonth = !selectedDate && !shownMonth && nextAvailable.isPending;
 
   if (!selectedDate) {
-    if (nextAvailable.isPending) return <AvailabilityCalendarSkeleton />;
+    if (isFindingOpeningMonth && calendar.isPending) return <AvailabilityCalendarSkeleton />;
 
     if (nextAvailable.isError) {
       return (
@@ -169,7 +172,11 @@ export function AvailabilityCalendar({
         />
       )}
       {calendar.isSuccess && !hasOpenDays && (
-        <p className="text-sm text-ink-muted">No open days this month. Try another month.</p>
+        <p className="text-sm text-ink-muted">
+          {isFindingOpeningMonth
+            ? "Nothing open this month. Looking for the next open date…"
+            : "No open days this month. Try another month."}
+        </p>
       )}
       <p className="text-xs text-ink-muted">
         Dates in bold have open times. Fully booked dates are crossed out.
