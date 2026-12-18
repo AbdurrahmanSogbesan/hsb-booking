@@ -93,38 +93,29 @@ function ViewerContent({ name, imageUrls, startIndex, onClose }: ViewerContentPr
         <span aria-hidden className="size-10" />
       </div>
 
+      {/* One set of images: a swipe track on mobile, stacked for a crossfade from lg up. */}
       <div
         ref={trackRef}
         onScroll={handleTrackScroll}
-        className="absolute inset-x-0 top-16 bottom-6 flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
+        className="absolute inset-x-0 top-16 bottom-6 flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] lg:inset-x-24 lg:top-18 lg:bottom-24 lg:block lg:snap-none lg:overflow-visible [&::-webkit-scrollbar]:hidden"
       >
         {imageUrls.map((url, photoIndex) => (
-          <div key={url} className="relative h-full w-full flex-none snap-center snap-always">
+          <div
+            key={url}
+            aria-hidden={photoIndex !== index || undefined}
+            className={cn(
+              "relative h-full w-full flex-none snap-center snap-always lg:absolute lg:inset-0 lg:transition-opacity lg:duration-200 lg:ease-out-strong",
+              photoIndex !== index && "lg:opacity-0",
+            )}
+          >
             <Image
               src={url}
               alt={`${name}, photo ${photoIndex + 1} of ${count}`}
               fill
-              sizes="100vw"
+              sizes="(min-width: 1024px) calc(100vw - 12rem), 100vw"
               className="object-contain"
             />
           </div>
-        ))}
-      </div>
-
-      <div className="absolute inset-x-24 top-18 bottom-24 hidden lg:block">
-        {imageUrls.map((url, photoIndex) => (
-          <Image
-            key={url}
-            src={url}
-            alt={`${name}, photo ${photoIndex + 1} of ${count}`}
-            aria-hidden={photoIndex !== index || undefined}
-            fill
-            sizes="calc(100vw - 12rem)"
-            className={cn(
-              "object-contain transition-opacity duration-200 ease-out-strong",
-              photoIndex === index ? "opacity-100" : "opacity-0",
-            )}
-          />
         ))}
       </div>
 
