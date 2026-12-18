@@ -61,17 +61,35 @@ type CatalogResultsProps = {
   categoriesFailed: boolean;
 };
 
+function ClearFiltersLink() {
+  return (
+    <Link
+      href="/"
+      className="-my-1.5 inline-flex h-8 items-center rounded-control text-sm font-medium text-wine hover:underline"
+    >
+      Clear filters
+    </Link>
+  );
+}
+
 function CatalogResults({ query, request, enabled, categoriesFailed }: CatalogResultsProps) {
   const { data, isError, isPlaceholderData, refetch } = useServices(request, enabled);
 
   if (!data) {
     if (!isError) return <ResultsSkeleton />;
     return (
-      <ErrorState
-        title="Services didn't load"
-        description="The server is slow or had a problem. Try again in a moment."
-        onRetry={() => refetch()}
-      />
+      <>
+        {hasActiveFilters(query) && (
+          <div className="mb-4 flex h-5 items-center justify-end">
+            <ClearFiltersLink />
+          </div>
+        )}
+        <ErrorState
+          title="Services didn't load"
+          description="The server is slow or had a problem. Try again in a moment."
+          onRetry={() => refetch()}
+        />
+      </>
     );
   }
 
@@ -156,12 +174,13 @@ function ResultsContent({ query, request, data, categoriesFailed, isUpdating }: 
           {notice}
         </p>
       ))}
-      <div className="mb-4 flex h-5 items-center">
+      <div className="mb-4 flex h-5 items-center justify-between gap-4">
         {isUpdating ? (
           <Spinner label="Updating results" />
         ) : (
           <p className="text-sm text-ink-muted">{resultsLabel(pagination.total, filtersApplied)}</p>
         )}
+        {filtered && <ClearFiltersLink />}
       </div>
       <ul className="grid grid-cols-1 gap-x-3 gap-y-6 min-[22.5rem]:grid-cols-2 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
         {services.map((service, index) => (
@@ -177,18 +196,14 @@ function ResultsContent({ query, request, data, categoriesFailed, isUpdating }: 
 
 function FiltersSkeleton() {
   return (
-    <>
-      <Skeleton className="mb-6 h-11 w-32 md:hidden" />
-      <div className="mb-8 hidden space-y-5 rounded-card border border-line bg-white p-5 md:block">
-        <Skeleton className="h-4 w-20" />
-        <div className="flex flex-wrap gap-2">
-          {Array.from({ length: 8 }, (_, index) => (
-            <Skeleton key={index} className="h-9 w-28 rounded-full" />
-          ))}
-        </div>
-        <Skeleton className="h-11 w-80" />
+    <div className="mb-4 flex gap-2 overflow-hidden">
+      <div className="flex min-w-0 flex-1 gap-2 overflow-hidden">
+        {Array.from({ length: 8 }, (_, index) => (
+          <Skeleton key={index} className="h-9 w-24 flex-none rounded-full" />
+        ))}
       </div>
-    </>
+      <Skeleton className="h-9 w-20 flex-none rounded-full" />
+    </div>
   );
 }
 

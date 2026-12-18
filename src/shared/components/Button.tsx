@@ -9,6 +9,7 @@ type ButtonStyleOptions = {
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
+  pressable?: boolean;
 };
 
 const variantClasses: Record<ButtonVariant, string> = {
@@ -26,9 +27,11 @@ export function buttonStyles({
   variant = "primary",
   size = "md",
   fullWidth = false,
+  pressable = false,
 }: ButtonStyleOptions = {}) {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-control font-semibold whitespace-nowrap transition-colors",
+    "inline-flex items-center justify-center gap-2 rounded-control font-semibold whitespace-nowrap",
+    pressable ? "pressable" : "transition-colors",
     "disabled:cursor-not-allowed disabled:opacity-50",
     variantClasses[variant],
     sizeClasses[size],
@@ -45,6 +48,7 @@ export function Button({
   variant,
   size,
   fullWidth,
+  pressable,
   isLoading = false,
   disabled,
   className,
@@ -57,7 +61,7 @@ export function Button({
       type={type}
       disabled={disabled || isLoading}
       aria-busy={isLoading || undefined}
-      className={cn(buttonStyles({ variant, size, fullWidth }), className)}
+      className={cn(buttonStyles({ variant, size, fullWidth, pressable }), className)}
       {...props}
     >
       {isLoading && <Spinner />}

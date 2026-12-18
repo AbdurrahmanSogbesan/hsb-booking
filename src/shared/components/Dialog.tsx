@@ -5,6 +5,7 @@ import { useId, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 
 import { cn } from "../utils/utils";
 
 type DialogProps = {
+  id?: string;
   open: boolean;
   onClose: () => void;
   title: string;
@@ -15,6 +16,7 @@ type DialogProps = {
 };
 
 export function Dialog({
+  id,
   open,
   onClose,
   title,
@@ -43,6 +45,7 @@ export function Dialog({
   return (
     <dialog
       ref={dialogRef}
+      id={id}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onClose={onClose}

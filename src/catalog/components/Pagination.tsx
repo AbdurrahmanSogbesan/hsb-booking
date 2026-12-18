@@ -12,7 +12,7 @@ type PaginationProps = {
 };
 
 function PageLink({ href, children }: { href?: string; children: ReactNode }) {
-  const className = buttonStyles({ variant: "secondary" });
+  const className = buttonStyles({ variant: "secondary", pressable: true });
 
   if (!href) {
     return (

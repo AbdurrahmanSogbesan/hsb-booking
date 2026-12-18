@@ -1,15 +1,23 @@
 "use client";
 
-import { Check, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, ChevronUp, X } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
-import { useId, useState, type FormEvent } from "react";
-import { Button, buttonStyles } from "@/shared/components/Button";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
+import { Button } from "@/shared/components/Button";
 import { Dialog } from "@/shared/components/Dialog";
-import { cn } from "@/shared/utils/utils";
+import { cn, formatPrice, nairaToKobo } from "@/shared/utils/utils";
 import {
   catalogHref,
-  hasActiveFilters,
   hasPriceFilter,
   validatePrice,
   type CatalogQuery,
@@ -17,130 +25,262 @@ import {
 } from "../searchParams";
 import type { Category } from "../services/catalog";
 
+const PRICE_HINT = "Leave a box empty for no limit.";
+const DESKTOP_QUERY = "(min-width: 48rem)";
+
+const chipClasses =
+  "pressable inline-flex h-9 items-center rounded-full border px-3.5 text-sm font-medium whitespace-nowrap";
+
 type CatalogFiltersProps = {
   categories: Category[] | null;
   query: CatalogQuery;
 };
 
 export function CatalogFilters({ categories, query }: CatalogFiltersProps) {
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const sheetFormId = useId();
-  const knownSlugs = new Set(categories?.map((category) => category.slug));
-  const activeCount =
-    query.categorySlugs.filter((slug) => knownSlugs.has(slug)).length +
-    (hasPriceFilter(query) ? 1 : 0);
-  const showClear = hasActiveFilters(query);
-
   return (
-    <>
-      <div className="mb-6 md:hidden">
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" onClick={() => setIsSheetOpen(true)}>
-            <SlidersHorizontal aria-hidden className="size-4" />
-            Filters
-            {activeCount > 0 && (
-              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-wine px-1.5 text-xs text-white">
-                {activeCount}
-                <span className="sr-only"> active</span>
-              </span>
-            )}
-          </Button>
-          {showClear && (
-            <Link href="/" className={buttonStyles({ variant: "ghost" })}>
-              Clear filters
-            </Link>
-          )}
-        </div>
-        {query.priceError && (
-          <p className="mt-2 text-sm text-danger">{query.priceError.message}</p>
+    <div className="mb-4">
+      <div className="flex items-start gap-2">
+        {categories && categories.length > 0 && (
+          <CategoryChips categories={categories} query={query} />
         )}
-        <Dialog
-          open={isSheetOpen}
-          onClose={() => setIsSheetOpen(false)}
-          placement="sheet"
-          title="Filters"
-          footer={
-            <div className="flex gap-3">
-              <Link
-                href="/"
-                onClick={() => setIsSheetOpen(false)}
-                className={buttonStyles({ variant: "secondary", fullWidth: true })}
-              >
-                Reset
-              </Link>
-              <Button type="submit" form={sheetFormId} fullWidth>
-                Apply
-              </Button>
-            </div>
-          }
-        >
-          {/* Mounted only while open, so closing without Apply discards the changes. */}
-          {isSheetOpen && (
-            <FiltersForm
-              id={sheetFormId}
-              layout="sheet"
-              categories={categories}
-              query={query}
-              onValidSubmit={() => setIsSheetOpen(false)}
-            />
-          )}
-        </Dialog>
+        <PriceFilter query={query} />
       </div>
-
-      <div className="mb-8 hidden md:block">
-        <FiltersForm
-          layout="inline"
-          categories={categories}
-          query={query}
-          showClear={showClear}
-        />
-      </div>
-    </>
+      {query.priceError && <p className="mt-2 text-sm text-danger">{query.priceError.message}</p>}
+    </div>
   );
 }
 
-type FiltersFormProps = {
-  id?: string;
-  layout: "inline" | "sheet";
-  categories: Category[] | null;
-  query: CatalogQuery;
-  showClear?: boolean;
-  onValidSubmit?: () => void;
-};
-
-function FiltersForm({
-  id,
-  layout,
-  categories,
-  query,
-  showClear = false,
-  onValidSubmit,
-}: FiltersFormProps) {
+function CategoryChips({ categories, query }: { categories: Category[]; query: CatalogQuery }) {
   const queryKey = catalogHref(query, 1);
   const [syncedQueryKey, setSyncedQueryKey] = useState(queryKey);
   const [selectedSlugs, setSelectedSlugs] = useState(query.categorySlugs);
-  const [min, setMin] = useState(query.min);
-  const [max, setMax] = useState(query.max);
-  const [priceError, setPriceError] = useState(query.priceError);
-  const fieldId = useId();
 
   // Reset to the URL when it changes (Clear filters, back and forward) without
   // remounting, so keyboard focus stays on the chip that was just toggled.
   if (syncedQueryKey !== queryKey) {
     setSyncedQueryKey(queryKey);
     setSelectedSlugs(query.categorySlugs);
-    setMin(query.min);
-    setMax(query.max);
-    setPriceError(query.priceError);
   }
+
+  const isAllSelected = !categories.some((category) => selectedSlugs.includes(category.slug));
 
   function toggleCategory(slug: string, checked: boolean) {
     setSelectedSlugs((current) =>
       checked ? [...current, slug] : current.filter((selected) => selected !== slug),
     );
   }
-  const errorId = `${fieldId}-price-error`;
-  const isInline = layout === "inline";
+
+  return (
+    <Form action="/" className="min-w-0 flex-1">
+      <fieldset className="min-w-0">
+        <legend className="sr-only">Category</legend>
+        <div className="-m-1 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none] md:flex-wrap [&::-webkit-scrollbar]:hidden">
+          <Link
+            href={catalogHref({ ...query, categorySlugs: [] }, 1)}
+            aria-current={isAllSelected || undefined}
+            className={cn(
+              chipClasses,
+              "flex-none",
+              isAllSelected ? "border-wine bg-wine text-white" : "border-line-strong bg-white hover:bg-blush",
+            )}
+          >
+            All
+          </Link>
+          {categories.map((category) => (
+            <label
+              key={category.id}
+              className="flex-none cursor-pointer"
+              // The checkbox is visually hidden, so bring the whole chip into view.
+              onFocus={(event) =>
+                event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })
+              }
+            >
+              <input
+                type="checkbox"
+                name="category"
+                value={category.slug}
+                checked={selectedSlugs.includes(category.slug)}
+                onChange={(event) => {
+                  toggleCategory(category.slug, event.currentTarget.checked);
+                  event.currentTarget.form?.requestSubmit();
+                }}
+                className="peer sr-only"
+              />
+              <span
+                className={cn(
+                  chipClasses,
+                  "border-line-strong bg-white peer-checked:border-wine peer-checked:bg-wine peer-checked:text-white peer-not-checked:hover:bg-blush",
+                  "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-wine",
+                )}
+              >
+                {category.name}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {query.min && <input type="hidden" name="min" value={query.min} />}
+      {query.max && <input type="hidden" name="max" value={query.max} />}
+    </Form>
+  );
+}
+
+function formatNaira(naira: number) {
+  return naira === 0 ? "₦0" : formatPrice(nairaToKobo(naira));
+}
+
+function priceLabel({ minNaira, maxNaira }: CatalogQuery) {
+  if (minNaira !== undefined && maxNaira !== undefined) {
+    return `${formatNaira(minNaira)}–${formatNaira(maxNaira)}`;
+  }
+  if (minNaira !== undefined) return `From ${formatNaira(minNaira)}`;
+  if (maxNaira !== undefined) return `Up to ${formatNaira(maxNaira)}`;
+  return "Price";
+}
+
+function PriceFilter({ query }: { query: CatalogQuery }) {
+  const [openAs, setOpenAs] = useState<"popover" | "sheet" | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const popoverId = useId();
+  const sheetId = useId();
+  const headingId = useId();
+  const hintId = useId();
+  const isApplied = hasPriceFilter(query);
+  const isActive = openAs !== null || isApplied;
+
+  // Activity keeps this page mounted after navigating away; close the popover so it
+  // isn't still open when the customer comes back.
+  useLayoutEffect(() => () => setOpenAs(null), []);
+
+  useEffect(() => {
+    if (openAs !== "popover") return;
+    function handlePointerDown(event: PointerEvent) {
+      if (!containerRef.current?.contains(event.target as Node)) setOpenAs(null);
+    }
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [openAs]);
+
+  function toggle() {
+    if (openAs) {
+      setOpenAs(null);
+      return;
+    }
+    setOpenAs(window.matchMedia(DESKTOP_QUERY).matches ? "popover" : "sheet");
+  }
+
+  function closePopover() {
+    setOpenAs(null);
+    triggerRef.current?.focus();
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape" && openAs === "popover") {
+      event.stopPropagation();
+      closePopover();
+    }
+  }
+
+  function handleBlur(event: FocusEvent<HTMLDivElement>) {
+    const next = event.relatedTarget;
+    if (openAs === "popover" && next && !event.currentTarget.contains(next)) setOpenAs(null);
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      onKeyDown={handleKeyDown}
+      onBlur={handleBlur}
+      className="relative ml-auto flex-none"
+    >
+      <div
+        className={cn(
+          "flex h-9 items-center rounded-full border text-sm font-medium transition-colors",
+          isActive ? "border-wine bg-blush text-wine" : "border-line-strong bg-white",
+          query.priceError && "border-danger",
+        )}
+      >
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={toggle}
+          aria-haspopup="dialog"
+          aria-expanded={openAs !== null}
+          aria-controls={openAs === "sheet" ? sheetId : popoverId}
+          className={cn(
+            "pressable flex h-full items-center gap-1.5 rounded-full pl-3.5 whitespace-nowrap",
+            isApplied ? "pr-2" : "pr-3",
+            !isActive && "hover:bg-blush",
+          )}
+        >
+          {priceLabel(query)}
+          {!isApplied &&
+            (openAs ? (
+              <ChevronUp aria-hidden className="size-4" />
+            ) : (
+              <ChevronDown aria-hidden className="size-4" />
+            ))}
+        </button>
+        {isApplied && (
+          <Link
+            href={catalogHref({ ...query, min: "", max: "" }, 1)}
+            onClick={() => triggerRef.current?.focus()}
+            aria-label="Remove price filter"
+            className="pressable mr-1 grid size-7 place-items-center rounded-full hover:bg-blush-strong"
+          >
+            <X aria-hidden className="size-3.5" />
+          </Link>
+        )}
+      </div>
+
+      <div
+        id={popoverId}
+        role="dialog"
+        aria-labelledby={headingId}
+        aria-describedby={hintId}
+        tabIndex={-1}
+        hidden={openAs !== "popover"}
+        data-fade
+        className="absolute top-full right-0 z-30 mt-2 w-[21rem] origin-top-right rounded-card border border-line bg-white p-5 shadow-lg transition-[opacity,scale] duration-150 ease-out-strong starting:opacity-0 motion-safe:starting:scale-[0.97]"
+      >
+        <h2 id={headingId} className="font-semibold">
+          Price range
+        </h2>
+        <p id={hintId} className="mt-0.5 text-sm text-ink-muted">
+          {PRICE_HINT}
+        </p>
+        {openAs === "popover" && <PriceForm query={query} autoFocus onApplied={closePopover} />}
+      </div>
+
+      <Dialog
+        id={sheetId}
+        open={openAs === "sheet"}
+        onClose={() => setOpenAs(null)}
+        placement="sheet"
+        title="Price range"
+        description={PRICE_HINT}
+      >
+        {/* Mounted only while open, so closing without Apply discards the changes. */}
+        {openAs === "sheet" && <PriceForm query={query} onApplied={() => setOpenAs(null)} />}
+      </Dialog>
+    </div>
+  );
+}
+
+type PriceFormProps = {
+  query: CatalogQuery;
+  autoFocus?: boolean;
+  onApplied: () => void;
+};
+
+function PriceForm({ query, autoFocus = false, onApplied }: PriceFormProps) {
+  const [min, setMin] = useState(query.min);
+  const [max, setMax] = useState(query.max);
+  const [priceError, setPriceError] = useState(query.priceError);
+  const fieldId = useId();
+  const errorId = `${fieldId}-error`;
+  const matchesApplied = min === query.min && max === query.max;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     const { error } = validatePrice(min, max);
@@ -153,84 +293,56 @@ function FiltersForm({
     }
 
     setPriceError(undefined);
-    onValidSubmit?.();
+    onApplied();
   }
 
   return (
-    <Form
-      action="/"
-      id={id}
-      noValidate
-      onSubmit={handleSubmit}
-      className={cn("space-y-5", isInline && "rounded-card border border-line bg-white p-5")}
-    >
-      {categories && categories.length > 0 && (
-        <fieldset>
-          <legend className="mb-2.5 text-sm font-semibold">Category</legend>
-          <div className="flex flex-wrap gap-2">
-            {categories.map((category) => (
-              <label key={category.id} className="cursor-pointer">
-                <input
-                  type="checkbox"
-                  name="category"
-                  value={category.slug}
-                  checked={selectedSlugs.includes(category.slug)}
-                  onChange={(event) => {
-                    toggleCategory(category.slug, event.currentTarget.checked);
-                    if (isInline) event.currentTarget.form?.requestSubmit();
-                  }}
-                  className="peer sr-only"
-                />
-                <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 text-sm font-medium transition-colors peer-checked:border-wine peer-checked:bg-blush peer-checked:text-wine peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-wine hover:border-line-strong [&>svg]:hidden peer-checked:[&>svg]:block">
-                  <Check aria-hidden className="size-3.5" />
-                  {category.name}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+    <Form action="/" noValidate onSubmit={handleSubmit} className="mt-4">
+      {query.categorySlugs.map((slug) => (
+        <input key={slug} type="hidden" name="category" value={slug} />
+      ))}
+      <div className="grid grid-cols-2 gap-3">
+        <PriceInput
+          id={`${fieldId}-min`}
+          field="min"
+          label="Minimum"
+          value={min}
+          onChange={setMin}
+          isInvalid={priceError?.field === "min"}
+          errorId={errorId}
+          autoFocus={autoFocus}
+        />
+        <PriceInput
+          id={`${fieldId}-max`}
+          field="max"
+          label="Maximum"
+          value={max}
+          onChange={setMax}
+          isInvalid={priceError?.field === "max"}
+          errorId={errorId}
+        />
+      </div>
+      {priceError && (
+        <p id={errorId} role="alert" className="mt-2 text-sm text-danger">
+          {priceError.message}
+        </p>
       )}
-
-      <fieldset>
-        <legend className="mb-2.5 text-sm font-semibold">Price</legend>
-        <div className={cn("flex flex-wrap items-end gap-3", !isInline && "grid grid-cols-2")}>
-          <PriceInput
-            id={`${fieldId}-min`}
-            field="min"
-            label="Minimum"
-            value={min}
-            onChange={setMin}
-            isInvalid={priceError?.field === "min"}
-            errorId={errorId}
-            fullWidth={!isInline}
-          />
-          <PriceInput
-            id={`${fieldId}-max`}
-            field="max"
-            label="Maximum"
-            value={max}
-            onChange={setMax}
-            isInvalid={priceError?.field === "max"}
-            errorId={errorId}
-            fullWidth={!isInline}
-          />
-          {isInline && (
-            <>
-              <Button type="submit">Apply</Button>
-              {showClear && (
-                <Link href="/" className={buttonStyles({ variant: "ghost" })}>
-                  Clear filters
-                </Link>
-              )}
-            </>
-          )}
-        </div>
-        {priceError && (
-          <p id={errorId} role="alert" className="mt-2 text-sm text-danger">
-            {priceError.message}
-          </p>
-        )}
-      </fieldset>
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <Button
+          variant="ghost"
+          pressable
+          onClick={() => {
+            setMin("");
+            setMax("");
+            setPriceError(undefined);
+          }}
+        >
+          Clear
+        </Button>
+        <Button type="submit" pressable disabled={matchesApplied}>
+          Apply
+        </Button>
+      </div>
     </Form>
   );
 }
@@ -243,7 +355,7 @@ type PriceInputProps = {
   onChange: (value: string) => void;
   isInvalid: boolean;
   errorId: string;
-  fullWidth: boolean;
+  autoFocus?: boolean;
 };
 
 function PriceInput({
@@ -254,10 +366,10 @@ function PriceInput({
   onChange,
   isInvalid,
   errorId,
-  fullWidth,
+  autoFocus,
 }: PriceInputProps) {
   return (
-    <div className={cn(fullWidth && "w-full")}>
+    <div>
       <label htmlFor={id} className="mb-1 block text-xs font-medium text-ink-muted">
         {label}
       </label>
@@ -274,15 +386,13 @@ function PriceInput({
           type="text"
           inputMode="decimal"
           autoComplete="off"
+          autoFocus={autoFocus}
           placeholder="Any"
           value={value}
           onChange={(event) => onChange(event.currentTarget.value.replace(/[\s,]/g, ""))}
           aria-invalid={isInvalid || undefined}
           aria-describedby={isInvalid ? errorId : undefined}
-          className={cn(
-            "h-11 rounded-control border border-line-strong bg-white pr-3 pl-7 text-sm placeholder:text-ink-muted/70 aria-invalid:border-danger",
-            fullWidth ? "w-full" : "w-36",
-          )}
+          className="h-11 w-full rounded-control border border-line-strong bg-white pr-3 pl-7 text-sm placeholder:text-ink-muted/70 aria-invalid:border-danger"
         />
       </div>
     </div>
