@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getService, ServiceDetails, ServiceDetailsSkeleton } from "@/catalog";
+import { CatalogBackLink, getService, ServiceDetails, ServiceDetailsSkeleton } from "@/catalog";
 
 export async function generateMetadata({
   params,
@@ -18,6 +18,9 @@ export async function generateMetadata({
 export default function ServicePage({ params }: PageProps<"/services/[serviceId]">) {
   return (
     <div className="mx-auto w-full max-w-page px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mb-6">
+        <CatalogBackLink />
+      </div>
       <Suspense fallback={<ServiceDetailsSkeleton />}>
         {params.then(({ serviceId }) => (
           <ServiceDetails serviceId={serviceId} />

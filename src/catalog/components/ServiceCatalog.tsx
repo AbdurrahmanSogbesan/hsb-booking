@@ -13,6 +13,7 @@ import {
   type RawSearchParams,
 } from "../searchParams";
 import { listCategories, listServices, type Category } from "../services/catalog";
+import { RememberCatalogHref } from "./CatalogBackLink";
 import { CatalogFilters } from "./CatalogFilters";
 import { Pagination } from "./Pagination";
 import { ServiceCard } from "./ServiceCard";
@@ -35,6 +36,7 @@ export async function ServiceCatalog({ searchParams }: { searchParams: Promise<R
 
   return (
     <>
+      <RememberCatalogHref href={catalogHref(query, query.page)} />
       <Suspense fallback={<FiltersSkeleton />}>
         <FiltersSection query={query} categoriesPromise={categoriesPromise} />
       </Suspense>
