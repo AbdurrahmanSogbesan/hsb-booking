@@ -33,7 +33,6 @@ const classNames: Partial<ClassNames> = {
   month_grid: "w-full border-collapse",
   weekday: "pb-2 text-xs font-medium text-ink-muted",
   day: "group py-0.5 text-center",
-  // 36px buttons below 375px keep seven columns inside a 320px screen's card.
   day_button: [
     "pressable mx-auto grid size-9 place-items-center rounded-full text-sm min-[375px]:size-11",
     "enabled:group-not-data-selected:hover:bg-blush disabled:cursor-not-allowed",

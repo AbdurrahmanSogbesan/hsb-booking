@@ -10,7 +10,6 @@ type ButtonStyleOptions = {
   size?: ButtonSize;
   fullWidth?: boolean;
   pressable?: boolean;
-  // A flat grey instead of a faded colour, for an action that waits on a choice.
   neutralWhenDisabled?: boolean;
 };
 

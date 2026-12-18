@@ -24,7 +24,6 @@ const SLOT_GROUPS = [
   { label: "Evening", includes: (start: string) => start >= "17:00" },
 ];
 
-// Three columns on a 320px screen, five in the desktop column.
 const SLOT_GRID_CLASSES = "grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2";
 
 type SlotPickerProps = {

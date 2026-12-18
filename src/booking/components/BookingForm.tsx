@@ -44,7 +44,6 @@ export function BookingForm({
   const errorId = useId();
   const helperId = useId();
   const fieldError = error ?? serverEmailError;
-  // Only a hint: it never blocks submitting.
   const suggestion = hasBlurred && !fieldError ? suggestEmail(email) : null;
 
   function applySuggestion(fixed: string) {
@@ -97,8 +96,8 @@ export function BookingForm({
           )}
           placeholder="name@example.com"
         />
-        {/* The line is always there, so an error or suggestion appearing on blur doesn't
-            shift the Confirm button mid-click and swallow the click. */}
+        {/* Always rendered: an error appearing on blur would otherwise move the Confirm
+            button mid-click and swallow the click. */}
         <div className="mt-1.5 min-h-5 text-sm">
           {fieldError && (
             <p id={errorId} className="flex items-center gap-1.5 text-danger">

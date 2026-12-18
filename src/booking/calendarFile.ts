@@ -20,7 +20,7 @@ function escapeText(text: string) {
   return text.replace(/[\\;,]/g, (char) => `\\${char}`).replace(/\r?\n/g, "\\n");
 }
 
-// Counts UTF-8 bytes rather than characters so a multi-byte character is never split.
+// Folds by UTF-8 bytes, never splitting a character.
 function fold(line: string) {
   const encoder = new TextEncoder();
   const parts: string[] = [];

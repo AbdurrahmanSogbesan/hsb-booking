@@ -15,7 +15,6 @@ type BookingConfirmationProps = {
   service: BookableService;
   booking: Booking;
   email: string;
-  // A confirmation shown again after a refresh keeps its tick still.
   restored: boolean;
   headingRef: Ref<HTMLHeadingElement>;
   onBookAnother: () => void;
@@ -74,7 +73,7 @@ export function BookingConfirmation({
 }: BookingConfirmationProps) {
   const start = new Date(booking.startsAt);
   const end = new Date(start.getTime() + APPOINTMENT_MINUTES * 60_000);
-  // BookingFlow only renders in the browser. The clipboard is missing outside secure contexts.
+  // Only rendered in the browser. navigator.clipboard is undefined outside secure contexts.
   const canCopy = "clipboard" in navigator;
 
   function addToCalendar() {
@@ -128,7 +127,6 @@ export function BookingConfirmation({
           <DetailRow label="Email">{email}</DetailRow>
           <DetailRow label="Reference">
             <span className="flex min-w-0 items-center gap-2 font-mono text-[0.8125rem] font-normal">
-              {/* Without Copy, the whole reference has to stay readable. */}
               <code className={canCopy ? "truncate" : "break-all"}>{booking.id}</code>
               {canCopy && <CopyButton text={booking.id} />}
             </span>

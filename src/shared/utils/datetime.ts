@@ -99,7 +99,6 @@ export function formatTime(date: Date) {
   return `${hour}:${minute} ${dayPeriod}`;
 }
 
-// "10:00 – 10:30 AM", or "11:30 AM – 12:00 PM" when the range crosses noon.
 export function formatTimeRange(start: Date, end: Date) {
   const startParts = partsOf(dateParts, start);
   const endTime = formatTime(end);

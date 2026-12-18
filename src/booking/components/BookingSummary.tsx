@@ -19,7 +19,6 @@ type SummaryAction = {
   onClick: () => void;
   disabled?: boolean;
   variant?: "primary" | "secondary";
-  // Shown under the button while it's disabled.
   disabledHint?: string;
 };
 

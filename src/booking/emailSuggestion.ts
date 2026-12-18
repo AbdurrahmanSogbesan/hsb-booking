@@ -3,7 +3,7 @@ const COMMON_DOMAINS = ["gmail.com", "yahoo.com", "outlook.com", "hotmail.com", 
 // Real mail domains one edit away from a common one, so they are never "corrected".
 const REAL_LOOKALIKES = new Set(["mail.com", "email.com", "ymail.com"]);
 
-// True for exactly one added, missing or changed letter, or two neighbouring letters swapped.
+// Two swapped neighbouring letters count as one edit.
 function isOneEditAway(typed: string, target: string) {
   if (typed === target) return false;
   const lengthGap = typed.length - target.length;
@@ -22,8 +22,6 @@ function isOneEditAway(typed: string, target: string) {
   );
 }
 
-// "ada@gmial.com" gives "ada@gmail.com". Anything else, including a correct or unknown
-// domain, gives null.
 export function suggestEmail(email: string) {
   const trimmed = email.trim();
   const at = trimmed.lastIndexOf("@");

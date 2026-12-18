@@ -73,7 +73,6 @@ function announcementFor(state: BookingState, isRetrying: boolean) {
   }
 }
 
-// Tailwind's lg breakpoint.
 const DESKTOP_QUERY = "(min-width: 64rem)";
 
 const headingClass = "text-title font-semibold sm:text-[1.75rem] sm:tracking-[-0.02em]";
@@ -95,8 +94,7 @@ export function BookingFlow({ service }: { service: BookableService }) {
   useEffect(() => {
     if (shownView.current === view) return;
     shownView.current = view;
-    // From lg up the email field takes focus instead. Phones keep the heading, so the keyboard
-    // doesn't open over the summary.
+    // Phones keep focus on the heading so the keyboard doesn't open over the summary.
     if (view === "details" && window.matchMedia(DESKTOP_QUERY).matches) {
       formRef.current?.querySelector<HTMLInputElement>('input[type="email"]')?.focus();
       return;
@@ -257,7 +255,7 @@ type DateTimeStepProps = {
   dispatch: Dispatch<BookingAction>;
 };
 
-// Leaves room below the times heading for the mobile bar and a first row of times.
+// Room for the mobile bar and a first row of times below the heading.
 const TIMES_VISIBLE_MARGIN = 120;
 
 function revealTimes(heading: HTMLElement | null) {
@@ -271,11 +269,10 @@ function revealTimes(heading: HTMLElement | null) {
 function DateTimeStep({ service, state, headingRef, dispatch }: DateTimeStepProps) {
   const nextAvailable = useNextAvailableDate(service.providerId, service.id);
   const timesHeadingRef = useRef<HTMLHeadingElement>(null);
-  // Until the customer picks a date, the first open one shows with its times.
   const date = state.date ?? nextAvailable.data ?? null;
 
   function selectDate(nextDate: string) {
-    // Rendered first, so the times heading exists and sits where it will be when measured.
+    // Flushed first so the times heading is in place before it is measured.
     flushSync(() => dispatch({ type: "SELECT_DATE", date: nextDate }));
     revealTimes(timesHeadingRef.current);
   }
@@ -320,9 +317,6 @@ function DateTimeStep({ service, state, headingRef, dispatch }: DateTimeStepProp
   );
 }
 
-// Three equal columns: the first label aligns left, the middle one centres and the last aligns
-// right, so the circles sit at the left edge, the centre and the right edge. One line runs
-// behind them from the first circle's centre to the last's.
 function ProgressSteps({ current }: { current: number }) {
   return (
     <nav aria-label="Booking progress">
@@ -368,7 +362,6 @@ export function BookingFlowSkeleton() {
       <ProgressSteps current={0} />
       <div className="mt-6 grid gap-8 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-10">
         <div className="space-y-8">
-          {/* The heading wraps to two lines on phones. */}
           <div className="space-y-2 sm:space-y-0">
             <Skeleton className="h-6 w-full sm:h-9 sm:w-3/4" />
             <Skeleton className="h-6 w-1/2 sm:hidden" />

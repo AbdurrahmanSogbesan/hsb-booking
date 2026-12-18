@@ -51,7 +51,6 @@ export type BookingState = SharedState &
       }
     | { step: "submitting"; attempt: Attempt; isRetry: boolean }
     | { step: "uncertain"; attempt: Attempt }
-    // restored: shown again after a refresh rather than just confirmed.
     | { step: "confirmed"; attempt: Attempt; booking: Booking; restored: boolean }
   );
 
@@ -104,8 +103,7 @@ export function bookingReducer(state: BookingState, action: BookingAction): Book
         attempt: state.attempt,
       };
 
-    // Carries its date, because the date on screen can be the first open one rather than a
-    // date the customer picked.
+    // The date on screen may be the first open one rather than one the customer picked.
     case "SELECT_SLOT":
       if (state.step !== "dateTime") return state;
       if (state.takenSlots[action.date]?.includes(action.slot.start)) return state;
@@ -297,8 +295,6 @@ function confirmationStorageKey(serviceId: string) {
   return `${CONFIRMATION_STORAGE_PREFIX}${serviceId}`;
 }
 
-// Kept so a refresh shows the confirmation again. Checked against the service, so one
-// service's booking never shows on another's page.
 export function loadConfirmation(serviceId: string): Confirmation | null {
   try {
     const stored = sessionStorage.getItem(confirmationStorageKey(serviceId));
@@ -319,7 +315,7 @@ export function saveConfirmation(confirmation: Confirmation) {
       JSON.stringify(confirmation),
     );
   } catch {
-    // Not saved: a refresh starts a new booking instead of showing this one again.
+    // A refresh will start a new booking instead.
   }
 }
 
