@@ -1,0 +1,212 @@
+import { ApiError, type FieldErrors } from "@/shared/utils/apiClient";
+import { providerDateTimeISO } from "@/shared/utils/datetime";
+import { bookingConflictOf, type Booking, type Slot } from "./services/booking";
+
+export type Attempt = {
+  idempotencyKey: string;
+  serviceId: string;
+  date: string;
+  slot: Slot;
+  email: string;
+  startsAt: string;
+};
+
+export type BookingRejection =
+  | { reason: "keyReused" }
+  | { reason: "invalid"; message: string; fieldErrors?: FieldErrors };
+
+type TakenSlots = Record<string, string[]>;
+
+type SharedState = {
+  serviceId: string;
+  email: string;
+  takenSlots: TakenSlots;
+};
+
+export type BookingState = SharedState &
+  (
+    | { step: "dateTime"; date: null; slot: null; slotTaken: false; attempt: Attempt | null }
+    | {
+        step: "dateTime";
+        date: string;
+        slot: Slot | null;
+        slotTaken: boolean;
+        attempt: Attempt | null;
+      }
+    | {
+        step: "details";
+        date: string;
+        slot: Slot;
+        error: BookingRejection | null;
+        attempt: Attempt | null;
+      }
+    | { step: "submitting"; attempt: Attempt }
+    | { step: "uncertain"; attempt: Attempt }
+    | { step: "confirmed"; attempt: Attempt; booking: Booking }
+  );
+
+type DetailsState = Extract<BookingState, { step: "details" }>;
+
+export type BookingAction =
+  | { type: "SELECT_DATE"; date: string }
+  | { type: "SELECT_SLOT"; slot: Slot }
+  | { type: "CONTINUE" }
+  | { type: "CHANGE_DATE_TIME" }
+  | { type: "SET_EMAIL"; email: string }
+  | { type: "SUBMIT"; attempt: Attempt }
+  | { type: "BOOKING_CONFIRMED"; booking: Booking }
+  | { type: "BOOKING_CONFLICT" }
+  | { type: "BOOKING_UNCERTAIN" }
+  | { type: "BOOKING_REJECTED"; rejection: BookingRejection }
+  | { type: "RETRY" }
+  | { type: "START_OVER" };
+
+function sharedOf({ serviceId, email, takenSlots }: BookingState): SharedState {
+  return { serviceId, email, takenSlots };
+}
+
+export function createBookingState(serviceId: string, savedAttempt: Attempt | null): BookingState {
+  const shared = { serviceId, email: savedAttempt?.email ?? "", takenSlots: {} };
+  // A saved attempt means the page was left before its outcome was known, so it resumes
+  // as unknown and can only be retried with the same key.
+  if (savedAttempt) return { ...shared, step: "uncertain", attempt: savedAttempt };
+  return { ...shared, step: "dateTime", date: null, slot: null, slotTaken: false, attempt: null };
+}
+
+export function bookingReducer(state: BookingState, action: BookingAction): BookingState {
+  const shared = sharedOf(state);
+
+  switch (action.type) {
+    case "SELECT_DATE":
+      if (state.step !== "dateTime") return state;
+      return {
+        ...shared,
+        step: "dateTime",
+        date: action.date,
+        slot: null,
+        slotTaken: false,
+        attempt: state.attempt,
+      };
+
+    case "SELECT_SLOT":
+      if (state.step !== "dateTime" || state.date === null) return state;
+      if (state.takenSlots[state.date]?.includes(action.slot.start)) return state;
+      return {
+        ...shared,
+        step: "dateTime",
+        date: state.date,
+        slot: action.slot,
+        slotTaken: false,
+        attempt: state.attempt,
+      };
+
+    case "CONTINUE":
+      if (state.step !== "dateTime" || state.date === null || state.slot === null) return state;
+      return {
+        ...shared,
+        step: "details",
+        date: state.date,
+        slot: state.slot,
+        error: null,
+        attempt: state.attempt,
+      };
+
+    case "CHANGE_DATE_TIME":
+      if (state.step !== "details") return state;
+      return {
+        ...shared,
+        step: "dateTime",
+        date: state.date,
+        slot: state.slot,
+        slotTaken: false,
+        attempt: state.attempt,
+      };
+
+    case "SET_EMAIL":
+      if (state.step !== "details") return state;
+      return { ...state, email: action.email };
+
+    case "SUBMIT":
+      if (state.step !== "details") return state;
+      return { ...shared, email: action.attempt.email, step: "submitting", attempt: action.attempt };
+
+    case "BOOKING_CONFIRMED":
+      if (state.step !== "submitting") return state;
+      return { ...shared, step: "confirmed", attempt: state.attempt, booking: action.booking };
+
+    case "BOOKING_CONFLICT": {
+      if (state.step !== "submitting") return state;
+      const { date, slot } = state.attempt;
+      return {
+        ...shared,
+        takenSlots: { ...state.takenSlots, [date]: [...(state.takenSlots[date] ?? []), slot.start] },
+        step: "dateTime",
+        date,
+        slot: null,
+        slotTaken: true,
+        attempt: state.attempt,
+      };
+    }
+
+    case "BOOKING_UNCERTAIN":
+      if (state.step !== "submitting") return state;
+      return { ...shared, step: "uncertain", attempt: state.attempt };
+
+    case "BOOKING_REJECTED":
+      if (state.step !== "submitting") return state;
+      return {
+        ...shared,
+        step: "details",
+        date: state.attempt.date,
+        slot: state.attempt.slot,
+        error: action.rejection,
+        // The API tied this key to a different booking, so it must never be sent again.
+        attempt: action.rejection.reason === "keyReused" ? null : state.attempt,
+      };
+
+    case "RETRY":
+      if (state.step !== "uncertain") return state;
+      return { ...shared, step: "submitting", attempt: state.attempt };
+
+    case "START_OVER":
+      if (state.step !== "confirmed") return state;
+      return { ...shared, step: "dateTime", date: null, slot: null, slotTaken: false, attempt: null };
+  }
+}
+
+export function nextAttempt(state: DetailsState, email: string): Attempt {
+  const { serviceId, date, slot, attempt } = state;
+  const startsAt = providerDateTimeISO(date, slot.start);
+  // Sending the same booking again with the same key returns the original booking rather
+  // than a second one, so the key is kept until the service, start time or email changes.
+  if (
+    attempt &&
+    attempt.serviceId === serviceId &&
+    attempt.startsAt === startsAt &&
+    attempt.email === email
+  ) {
+    return attempt;
+  }
+  return { idempotencyKey: crypto.randomUUID(), serviceId, date, slot, email, startsAt };
+}
+
+// Only a 4xx proves no booking was made. A timeout, lost connection or 5xx may still
+// have created it.
+export function isBookingRefused(error: unknown): error is ApiError {
+  return error instanceof ApiError && !error.isRetryable;
+}
+
+export function bookingFailedAction(error: unknown): BookingAction {
+  if (!isBookingRefused(error)) return { type: "BOOKING_UNCERTAIN" };
+  const conflict = bookingConflictOf(error);
+  if (conflict === "slotTaken") return { type: "BOOKING_CONFLICT" };
+  if (conflict === "keyReused") return { type: "BOOKING_REJECTED", rejection: { reason: "keyReused" } };
+  const { message, fieldErrors } = error;
+  return { type: "BOOKING_REJECTED", rejection: { reason: "invalid", message, fieldErrors } };
+}
+
+// The API can still list a slot just after a 409 for it, so slots it rejected stay hidden.
+export function withoutTakenSlots(slots: Slot[], takenSlots: TakenSlots, date: string) {
+  const taken = takenSlots[date] ?? [];
+  return slots.filter((slot) => !taken.includes(slot.start));
+}
