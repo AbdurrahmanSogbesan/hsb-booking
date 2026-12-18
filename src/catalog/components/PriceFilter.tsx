@@ -1,0 +1,302 @@
+"use client";
+
+import { ChevronDown, ChevronUp, X } from "lucide-react";
+import Form from "next/form";
+import Link from "next/link";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
+import { Button } from "@/shared/components/Button";
+import { Dialog } from "@/shared/components/Dialog";
+import { cn, formatPrice, nairaToKobo } from "@/shared/utils/utils";
+import {
+  catalogHref,
+  hasPriceFilter,
+  validatePrice,
+  type CatalogQuery,
+  type PriceField,
+} from "../searchParams";
+
+const PRICE_HINT = "Leave a box empty for no limit.";
+const DESKTOP_QUERY = "(min-width: 48rem)";
+
+function formatNaira(naira: number) {
+  return naira === 0 ? "₦0" : formatPrice(nairaToKobo(naira));
+}
+
+function priceLabel({ minNaira, maxNaira }: CatalogQuery) {
+  if (minNaira !== undefined && maxNaira !== undefined) {
+    return `${formatNaira(minNaira)}–${formatNaira(maxNaira)}`;
+  }
+  if (minNaira !== undefined) return `From ${formatNaira(minNaira)}`;
+  if (maxNaira !== undefined) return `Up to ${formatNaira(maxNaira)}`;
+  return "Price";
+}
+
+export function PriceFilter({ query }: { query: CatalogQuery }) {
+  const [openAs, setOpenAs] = useState<"popover" | "sheet" | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const popoverId = useId();
+  const sheetId = useId();
+  const headingId = useId();
+  const hintId = useId();
+  const isApplied = hasPriceFilter(query);
+  const isActive = openAs !== null || isApplied;
+
+  // Activity keeps this page mounted after navigating away; close the popover so it
+  // isn't still open when the customer comes back.
+  useLayoutEffect(() => () => setOpenAs(null), []);
+
+  useEffect(() => {
+    if (openAs !== "popover") return;
+    function handlePointerDown(event: PointerEvent) {
+      if (!containerRef.current?.contains(event.target as Node)) setOpenAs(null);
+    }
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [openAs]);
+
+  function toggle() {
+    if (openAs) {
+      setOpenAs(null);
+      return;
+    }
+    setOpenAs(window.matchMedia(DESKTOP_QUERY).matches ? "popover" : "sheet");
+  }
+
+  function closePopover() {
+    setOpenAs(null);
+    triggerRef.current?.focus();
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape" && openAs === "popover") {
+      event.stopPropagation();
+      closePopover();
+    }
+  }
+
+  function handleBlur(event: FocusEvent<HTMLDivElement>) {
+    const next = event.relatedTarget;
+    if (openAs === "popover" && next && !event.currentTarget.contains(next)) setOpenAs(null);
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      onKeyDown={handleKeyDown}
+      onBlur={handleBlur}
+      className="relative ml-auto flex-none"
+    >
+      <div
+        className={cn(
+          "flex h-9 items-center rounded-full border text-sm font-medium transition-colors",
+          isActive ? "bg-blush text-wine" : "bg-white",
+          query.priceError ? "border-danger" : isActive ? "border-wine" : "border-line-strong",
+        )}
+      >
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={toggle}
+          aria-haspopup="dialog"
+          aria-expanded={openAs !== null}
+          aria-controls={openAs === "sheet" ? sheetId : popoverId}
+          className={cn(
+            "pressable flex h-full items-center gap-1.5 rounded-full pl-3.5 whitespace-nowrap",
+            isApplied ? "pr-2" : "pr-3",
+            !isActive && "hover:bg-blush",
+          )}
+        >
+          {priceLabel(query)}
+          {!isApplied &&
+            (openAs ? (
+              <ChevronUp aria-hidden className="size-4" />
+            ) : (
+              <ChevronDown aria-hidden className="size-4" />
+            ))}
+        </button>
+        {isApplied && (
+          <Link
+            href={catalogHref({ ...query, min: "", max: "" }, 1)}
+            onClick={() => triggerRef.current?.focus()}
+            aria-label="Remove price filter"
+            className="pressable mr-1 grid size-7 place-items-center rounded-full hover:bg-blush-strong"
+          >
+            <X aria-hidden className="size-3.5" />
+          </Link>
+        )}
+      </div>
+
+      <div
+        id={popoverId}
+        role="dialog"
+        aria-labelledby={headingId}
+        aria-describedby={hintId}
+        tabIndex={-1}
+        hidden={openAs !== "popover"}
+        data-fade
+        className="absolute top-full right-0 z-30 mt-2 w-[21rem] origin-top-right rounded-card border border-line bg-white p-5 shadow-lg transition-[opacity,scale] duration-150 ease-out-strong starting:opacity-0 motion-safe:starting:scale-[0.97]"
+      >
+        <h2 id={headingId} className="font-semibold">
+          Price range
+        </h2>
+        <p id={hintId} className="mt-0.5 text-sm text-ink-muted">
+          {PRICE_HINT}
+        </p>
+        {openAs === "popover" && <PriceForm query={query} autoFocus onApplied={closePopover} />}
+      </div>
+
+      <Dialog
+        id={sheetId}
+        open={openAs === "sheet"}
+        onClose={() => setOpenAs(null)}
+        placement="sheet"
+        title="Price range"
+        description={PRICE_HINT}
+      >
+        {/* Mounted only while open, so closing without Apply discards the changes. */}
+        {openAs === "sheet" && <PriceForm query={query} onApplied={() => setOpenAs(null)} />}
+      </Dialog>
+    </div>
+  );
+}
+
+type PriceFormProps = {
+  query: CatalogQuery;
+  autoFocus?: boolean;
+  onApplied: () => void;
+};
+
+function PriceForm({ query, autoFocus = false, onApplied }: PriceFormProps) {
+  const [min, setMin] = useState(query.min);
+  const [max, setMax] = useState(query.max);
+  const [priceError, setPriceError] = useState(query.priceError);
+  const fieldId = useId();
+  const errorId = `${fieldId}-error`;
+  const matchesApplied = min === query.min && max === query.max;
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    const { error } = validatePrice(min, max);
+
+    if (error) {
+      event.preventDefault();
+      setPriceError(error);
+      document.getElementById(`${fieldId}-${error.field}`)?.focus();
+      return;
+    }
+
+    setPriceError(undefined);
+    onApplied();
+  }
+
+  return (
+    <Form action="/" noValidate onSubmit={handleSubmit} className="mt-4">
+      {query.categorySlugs.map((slug) => (
+        <input key={slug} type="hidden" name="category" value={slug} />
+      ))}
+      <div className="grid grid-cols-2 gap-3">
+        <PriceInput
+          id={`${fieldId}-min`}
+          field="min"
+          label="Minimum"
+          value={min}
+          onChange={setMin}
+          isInvalid={priceError?.field === "min"}
+          errorId={errorId}
+          autoFocus={autoFocus}
+        />
+        <PriceInput
+          id={`${fieldId}-max`}
+          field="max"
+          label="Maximum"
+          value={max}
+          onChange={setMax}
+          isInvalid={priceError?.field === "max"}
+          errorId={errorId}
+        />
+      </div>
+      {priceError && (
+        <p id={errorId} role="alert" className="mt-2 text-sm text-danger">
+          {priceError.message}
+        </p>
+      )}
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <Button
+          variant="ghost"
+          pressable
+          onClick={() => {
+            setMin("");
+            setMax("");
+            setPriceError(undefined);
+          }}
+        >
+          Clear
+        </Button>
+        <Button type="submit" pressable disabled={matchesApplied}>
+          Apply
+        </Button>
+      </div>
+    </Form>
+  );
+}
+
+type PriceInputProps = {
+  id: string;
+  field: PriceField;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  isInvalid: boolean;
+  errorId: string;
+  autoFocus?: boolean;
+};
+
+function PriceInput({
+  id,
+  field,
+  label,
+  value,
+  onChange,
+  isInvalid,
+  errorId,
+  autoFocus,
+}: PriceInputProps) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1 block text-xs font-medium text-ink-muted">
+        {label}
+      </label>
+      <div className="relative">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-ink-muted"
+        >
+          ₦
+        </span>
+        <input
+          id={id}
+          name={value.trim() ? field : undefined}
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          autoFocus={autoFocus}
+          placeholder="Any"
+          value={value}
+          onChange={(event) => onChange(event.currentTarget.value.replace(/[\s,]/g, ""))}
+          aria-invalid={isInvalid || undefined}
+          aria-describedby={isInvalid ? errorId : undefined}
+          className="h-11 w-full rounded-control border border-line-strong bg-white pr-3 pl-7 text-sm placeholder:text-ink-muted/70 aria-invalid:border-danger"
+        />
+      </div>
+    </div>
+  );
+}
