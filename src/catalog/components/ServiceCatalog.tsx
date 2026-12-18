@@ -1,6 +1,6 @@
 "use client";
 
-import { Info, SearchX } from "lucide-react";
+import { FileQuestion, Info, SearchX, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { buttonStyles } from "@/shared/components/Button";
@@ -17,10 +17,11 @@ import {
   toListServicesRequest,
   type CatalogQuery,
 } from "../searchParams";
-import type { ListServicesRequest, ServicesPage } from "../services/catalog";
+import type { Category, ListServicesRequest, ServicesPage } from "../services/catalog";
 import { RememberCatalogHref } from "./CatalogBackLink";
 import { CatalogFilters } from "./CatalogFilters";
 import { Pagination } from "./Pagination";
+import { priceLabel } from "./PriceFilter";
 import { ServiceCard } from "./ServiceCard";
 
 const PRELOADED_IMAGES = 4;
@@ -41,6 +42,7 @@ export function ServiceCatalog() {
       )}
       <CatalogResults
         query={query}
+        categories={categories}
         request={toListServicesRequest(query, categories)}
         enabled={!needsCategories || !categoriesQuery.isPending}
         categoriesFailed={needsCategories && categoriesQuery.isError}
@@ -56,6 +58,7 @@ function resultsLabel(total: number, filtered: boolean) {
 
 type CatalogResultsProps = {
   query: CatalogQuery;
+  categories: Category[] | null;
   request: ListServicesRequest;
   enabled: boolean;
   categoriesFailed: boolean;
@@ -72,8 +75,14 @@ function ClearFiltersLink() {
   );
 }
 
-function CatalogResults({ query, request, enabled, categoriesFailed }: CatalogResultsProps) {
-  const { data, isError, isPlaceholderData, refetch } = useServices(request, enabled);
+function CatalogResults({
+  query,
+  categories,
+  request,
+  enabled,
+  categoriesFailed,
+}: CatalogResultsProps) {
+  const { data, isError, isFetching, isPlaceholderData, refetch } = useServices(request, enabled);
 
   if (!data) {
     if (!isError) return <ResultsSkeleton />;
@@ -85,9 +94,10 @@ function CatalogResults({ query, request, enabled, categoriesFailed }: CatalogRe
           </div>
         )}
         <ErrorState
-          title="Services didn't load"
-          description="The server is slow or had a problem. Try again in a moment."
+          title="We couldn't load services"
+          description="This is usually brief. Try again in a moment."
           onRetry={() => refetch()}
+          isRetrying={isFetching}
         />
       </>
     );
@@ -100,6 +110,7 @@ function CatalogResults({ query, request, enabled, categoriesFailed }: CatalogRe
     >
       <ResultsContent
         query={query}
+        categories={categories}
         request={request}
         data={data}
         categoriesFailed={categoriesFailed}
@@ -111,13 +122,21 @@ function CatalogResults({ query, request, enabled, categoriesFailed }: CatalogRe
 
 type ResultsContentProps = {
   query: CatalogQuery;
+  categories: Category[] | null;
   request: ListServicesRequest;
   data: ServicesPage;
   categoriesFailed: boolean;
   isUpdating: boolean;
 };
 
-function ResultsContent({ query, request, data, categoriesFailed, isUpdating }: ResultsContentProps) {
+function ResultsContent({
+  query,
+  categories,
+  request,
+  data,
+  categoriesFailed,
+  isUpdating,
+}: ResultsContentProps) {
   const { services, pagination } = data;
   const filtered = hasActiveFilters(query);
   const filtersApplied = request.filters.categoryIds !== undefined || request.filters.price !== undefined;
@@ -130,8 +149,13 @@ function ResultsContent({ query, request, data, categoriesFailed, isUpdating }: 
   if (services.length === 0 && pagination.total > 0) {
     return (
       <EmptyState
-        title={`Page ${query.page} doesn't exist`}
-        description={`These results have ${pagination.totalPages} ${pagination.totalPages === 1 ? "page" : "pages"}.`}
+        icon={<FileQuestion className="size-6" />}
+        title="This page doesn't exist"
+        description={
+          pagination.totalPages === 1
+            ? "There's only 1 page of results."
+            : `There are only ${pagination.totalPages} pages of results.`
+        }
         action={
           <Link href={catalogHref(query, 1)} className={buttonStyles({ variant: "secondary" })}>
             Go to page 1
@@ -141,21 +165,23 @@ function ResultsContent({ query, request, data, categoriesFailed, isUpdating }: 
     );
   }
 
-  if (services.length === 0) {
+  if (services.length === 0 && filtered) {
     return (
       <EmptyState
         icon={<SearchX className="size-6" />}
-        title={filtered ? "No services match these filters" : "No services available yet"}
-        description={
-          filtered ? "Try a wider price range or fewer categories." : "Check back soon for new services."
-        }
-        action={
-          filtered && (
-            <Link href="/" className={buttonStyles({ variant: "secondary" })}>
-              Clear filters
-            </Link>
-          )
-        }
+        title="No services match"
+        description="Try removing a filter."
+        action={<RemovableFilters query={query} categories={categories} />}
+      />
+    );
+  }
+
+  if (services.length === 0) {
+    return (
+      <EmptyState
+        icon={<Sparkles className="size-6" />}
+        title="No services yet"
+        description="New treatments are added regularly. Check back soon."
       />
     );
   }
@@ -191,6 +217,42 @@ function ResultsContent({ query, request, data, categoriesFailed, isUpdating }: 
       </ul>
       <Pagination query={query} page={query.page} totalPages={pagination.totalPages} />
     </section>
+  );
+}
+
+function RemovableFilters({ query, categories }: { query: CatalogQuery; categories: Category[] | null }) {
+  const nameBySlug = new Map(categories?.map((category) => [category.slug, category.name]));
+  const filters = query.categorySlugs.map((slug) => ({
+    label: nameBySlug.get(slug) ?? slug,
+    href: catalogHref(
+      { ...query, categorySlugs: query.categorySlugs.filter((selected) => selected !== slug) },
+      1,
+    ),
+  }));
+  if (query.min || query.max) {
+    filters.push({ label: priceLabel(query), href: catalogHref({ ...query, min: "", max: "" }, 1) });
+  }
+
+  return (
+    <>
+      <ul className="flex flex-wrap justify-center gap-2">
+        {filters.map((filter) => (
+          <li key={filter.href} className="max-w-full">
+            <Link
+              href={filter.href}
+              aria-label={`Remove filter: ${filter.label}`}
+              className="pressable inline-flex h-8.5 max-w-full items-center gap-1.5 rounded-full border border-line-strong bg-white px-3 text-sm hover:bg-blush"
+            >
+              <span className="truncate">{filter.label}</span>
+              <X aria-hidden className="size-3.5 shrink-0" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link href="/" className="mt-3.5 text-sm font-medium text-wine hover:underline">
+        Clear all filters
+      </Link>
+    </>
   );
 }
 

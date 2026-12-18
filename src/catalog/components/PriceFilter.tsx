@@ -31,7 +31,7 @@ function formatNaira(naira: number) {
   return naira === 0 ? "₦0" : formatPrice(nairaToKobo(naira));
 }
 
-function priceLabel({ minNaira, maxNaira }: CatalogQuery) {
+export function priceLabel({ minNaira, maxNaira }: CatalogQuery) {
   if (minNaira !== undefined && maxNaira !== undefined) {
     return `${formatNaira(minNaira)}–${formatNaira(maxNaira)}`;
   }
