@@ -17,6 +17,7 @@ const nairaWithKobo = new Intl.NumberFormat("en-NG", {
 });
 
 export function formatPrice(priceKobo: number) {
+  if (priceKobo === 0) return "Free";
   const formatter = priceKobo % KOBO_PER_NAIRA === 0 ? wholeNaira : nairaWithKobo;
   return formatter.format(priceKobo / KOBO_PER_NAIRA);
 }
