@@ -6,6 +6,7 @@ import { Button } from "@/shared/components/Button";
 import { Spinner } from "@/shared/components/Spinner";
 import { cn } from "@/shared/utils/utils";
 import type { BookingRejection } from "../bookingFlow";
+import { suggestEmail } from "../emailSuggestion";
 import { emailSchema } from "../schemas";
 
 function emailError(value: string) {
@@ -35,10 +36,20 @@ export function BookingForm({
   serverEmailError,
 }: BookingFormProps) {
   const [error, setError] = useState<string | null>(null);
+  const [hasBlurred, setHasBlurred] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
   const errorId = useId();
+  const helperId = useId();
   const fieldError = error ?? serverEmailError;
+  // Only a hint: it never blocks submitting.
+  const suggestion = hasBlurred && !fieldError ? suggestEmail(email) : null;
+
+  function applySuggestion(fixed: string) {
+    onEmailChange(fixed);
+    setError(null);
+    inputRef.current?.focus();
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,9 +82,12 @@ export function BookingForm({
             onEmailChange(event.target.value);
             if (error) setError(emailError(event.target.value));
           }}
-          onBlur={(event) => setError(emailError(event.target.value))}
+          onBlur={(event) => {
+            setHasBlurred(true);
+            setError(emailError(event.target.value));
+          }}
           aria-invalid={fieldError ? true : undefined}
-          aria-describedby={fieldError ? errorId : undefined}
+          aria-describedby={fieldError ? `${errorId} ${helperId}` : helperId}
           className={cn(
             "mt-1.5 block h-12 w-full rounded-control border bg-white px-4 text-base",
             "placeholder:text-ink-muted/70 read-only:bg-canvas",
@@ -81,15 +95,34 @@ export function BookingForm({
           )}
           placeholder="name@example.com"
         />
-        {/* The line is always there, so an error appearing on blur doesn't shift the
-            Confirm button mid-click and swallow the click. */}
-        <p id={errorId} className="mt-1.5 flex min-h-5 items-center gap-1.5 text-sm text-danger">
+        {/* The line is always there, so an error or suggestion appearing on blur doesn't
+            shift the Confirm button mid-click and swallow the click. */}
+        <div className="mt-1.5 min-h-5 text-sm">
           {fieldError && (
-            <>
+            <p id={errorId} className="flex items-center gap-1.5 text-danger">
               <CircleAlert aria-hidden className="size-4 shrink-0" />
               {fieldError}
-            </>
+            </p>
           )}
+          <p aria-live="polite" className="text-[0.8125rem] text-ink-muted">
+            {suggestion && (
+              <>
+                Did you mean{" "}
+                <button
+                  type="button"
+                  onClick={() => applySuggestion(suggestion)}
+                  disabled={isSubmitting}
+                  className="font-semibold break-all text-wine underline underline-offset-2"
+                >
+                  {suggestion}
+                </button>
+                ?
+              </>
+            )}
+          </p>
+        </div>
+        <p id={helperId} className="mt-0.5 text-[0.8125rem] text-ink-muted">
+          Your booking is saved under this email.
         </p>
       </div>
 
