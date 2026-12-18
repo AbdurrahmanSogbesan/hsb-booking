@@ -7,7 +7,7 @@ import { createBooking, getCalendar, getSlots } from "../services/booking";
 const MAX_BOOKING_RETRIES = 2;
 
 // Bookings open about 30 days ahead, so months beyond this come back closed.
-const NEXT_AVAILABLE_MONTHS_AHEAD = 2;
+export const NEXT_AVAILABLE_MONTHS_AHEAD = 2;
 
 const availabilityKey = (providerId: string, serviceId: string) =>
   ["booking", providerId, serviceId] as const;
