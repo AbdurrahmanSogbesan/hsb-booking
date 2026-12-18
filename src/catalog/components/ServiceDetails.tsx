@@ -16,15 +16,17 @@ export async function ServiceDetails({ serviceId }: { serviceId: string }) {
   const price = formatPrice(service.priceKobo);
 
   return (
-    <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+    <div className="grid gap-8 pb-20 lg:grid-cols-2 lg:gap-12 lg:pb-0">
       <div className="space-y-6">
         <ServiceGallery name={service.name} imageUrls={service.imageUrls} />
-        <div className="rounded-card border border-line bg-white p-5">
-          <p className="font-semibold">{service.name}</p>
-          <p className="mt-0.5 text-ink-muted">{price}</p>
+        <div className="fixed inset-x-0 bottom-0 z-10 flex items-center justify-between gap-4 border-t border-line bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:block lg:rounded-card lg:border lg:p-5">
+          <div>
+            <p className="hidden font-semibold lg:block">{service.name}</p>
+            <p className="font-semibold lg:mt-0.5 lg:font-normal lg:text-ink-muted">{price}</p>
+          </div>
           <Link
             href={`/services/${service.id}/book`}
-            className={cn(buttonStyles({ fullWidth: true }), "mt-4")}
+            className={cn(buttonStyles(), "lg:mt-4 lg:w-full")}
           >
             Book appointment
           </Link>
