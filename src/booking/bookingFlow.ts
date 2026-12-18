@@ -43,7 +43,7 @@ export type BookingState = SharedState &
         error: BookingRejection | null;
         attempt: Attempt | null;
       }
-    | { step: "submitting"; attempt: Attempt }
+    | { step: "submitting"; attempt: Attempt; isRetry: boolean }
     | { step: "uncertain"; attempt: Attempt }
     | { step: "confirmed"; attempt: Attempt; booking: Booking }
   );
@@ -131,7 +131,13 @@ export function bookingReducer(state: BookingState, action: BookingAction): Book
 
     case "SUBMIT":
       if (state.step !== "details") return state;
-      return { ...shared, email: action.attempt.email, step: "submitting", attempt: action.attempt };
+      return {
+        ...shared,
+        email: action.attempt.email,
+        step: "submitting",
+        attempt: action.attempt,
+        isRetry: false,
+      };
 
     case "BOOKING_CONFIRMED":
       if (state.step !== "submitting") return state;
@@ -169,7 +175,7 @@ export function bookingReducer(state: BookingState, action: BookingAction): Book
 
     case "RETRY":
       if (state.step !== "uncertain") return state;
-      return { ...shared, step: "submitting", attempt: state.attempt };
+      return { ...shared, step: "submitting", attempt: state.attempt, isRetry: true };
 
     case "START_OVER":
       if (state.step !== "confirmed") return state;
