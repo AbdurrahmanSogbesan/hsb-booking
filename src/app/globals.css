@@ -31,6 +31,7 @@
   --radius-card: 1.25rem;
 
   --container-page: 72rem;
+  --container-booking: 58rem;
 
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 }

@@ -32,7 +32,7 @@ export function BookingPage({ serviceId }: { serviceId: string }) {
   if (!error && !isRetrying) return <BookingFlowSkeleton />;
 
   return (
-    <div className="mx-auto w-full max-w-page px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto w-full max-w-booking px-4 py-8 sm:px-6 sm:py-12">
       {error instanceof ApiError && (error.status === 404 || error.status === 400) ? (
         <>
           <meta name="robots" content="noindex" />
@@ -51,7 +51,7 @@ export function BookingPage({ serviceId }: { serviceId: string }) {
 }
 
 const topBarClass = "border-b border-line bg-white";
-const topBarInnerClass = "mx-auto flex h-14 w-full max-w-page items-center justify-between px-4 sm:px-6";
+const topBarInnerClass = "mx-auto flex h-14 w-full max-w-booking items-center justify-between px-4 sm:px-6";
 
 export function BookingTopBar({ serviceId }: { serviceId: string }) {
   const serviceHref = `/services/${serviceId}`;

@@ -32,9 +32,10 @@ const classNames: Partial<ClassNames> = {
   chevron: "size-5 fill-current",
   month_grid: "w-full border-collapse",
   weekday: "pb-2 text-xs font-medium text-ink-muted",
-  day: "group p-0.5 text-center",
+  day: "group py-0.5 text-center",
+  // 36px buttons below 375px keep seven columns inside a 320px screen's card.
   day_button: [
-    "mx-auto grid size-10 place-items-center rounded-full text-sm transition-colors",
+    "pressable mx-auto grid size-9 place-items-center rounded-full text-sm min-[375px]:size-11",
     "enabled:group-not-data-selected:hover:bg-blush disabled:cursor-not-allowed",
     "group-data-today:ring-1 group-data-today:ring-line-strong",
     "group-data-selected:bg-wine group-data-selected:text-white group-data-selected:hover:bg-wine-strong",
@@ -138,13 +139,14 @@ export function AvailabilityCalendar({
     <div className="space-y-3">
       <div
         aria-busy={calendar.isFetching}
-        className="max-w-md rounded-card border border-line bg-white p-3 sm:p-4"
+        className="rounded-card border border-line bg-white p-3 sm:p-4"
       >
         <DayPicker
           mode="single"
           required
           timeZone={PROVIDER_TIME_ZONE}
           noonSafe
+          weekStartsOn={1}
           month={firstDayOf(month)}
           onMonthChange={(date) => setShownMonth(monthOf(toDateKey(date)))}
           startMonth={firstDayOf(currentMonth)}
@@ -182,26 +184,24 @@ export function AvailabilityCalendar({
             : "No open days this month. Try another month."}
         </p>
       )}
-      <p className="text-xs text-ink-muted">
-        Dates in bold have open times. Fully booked dates are crossed out.
-      </p>
+      <p className="text-xs text-ink-muted">Dates in bold have open times.</p>
     </div>
   );
 }
 
 export function AvailabilityCalendarSkeleton() {
   return (
-    <div className="max-w-md rounded-card border border-line bg-white p-4">
+    <div className="rounded-card border border-line bg-white p-3 sm:p-4">
       <p role="status" className="sr-only">
         Loading available dates
       </p>
-      <div className="mb-4 flex items-center justify-between">
-        <Skeleton className="h-6 w-32" />
+      <div className="flex h-10 items-center justify-between px-1">
+        <Skeleton className="h-5 w-32" />
         <Skeleton className="h-8 w-20" />
       </div>
-      <div className="grid grid-cols-7 gap-1.5">
+      <div className="mt-2 grid grid-cols-7 gap-y-1 pt-6">
         {Array.from({ length: 35 }, (_, index) => (
-          <Skeleton key={index} className="mx-auto size-9 rounded-full" />
+          <Skeleton key={index} className="mx-auto size-9 rounded-full min-[375px]:size-11" />
         ))}
       </div>
     </div>

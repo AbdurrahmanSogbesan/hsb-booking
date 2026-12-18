@@ -127,7 +127,7 @@ export function BookingFlow({ service }: { service: BookableService }) {
   return (
     <div
       className={cn(
-        "mx-auto w-full max-w-page px-4 py-6 sm:px-6 sm:py-8",
+        "mx-auto w-full max-w-booking px-4 py-6 sm:px-6 sm:py-8",
         view === "dateTime" && "pb-28 lg:pb-8",
       )}
     >
@@ -148,7 +148,7 @@ export function BookingFlow({ service }: { service: BookableService }) {
         )}
 
         {view === "details" && (state.step === "details" || state.step === "submitting") && (
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-12">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-10">
             <div className="lg:col-start-1">
               <h1 ref={headingRef} tabIndex={-1} className={headingClass}>
                 Your details
@@ -236,7 +236,7 @@ type DateTimeStepProps = {
 
 function DateTimeStep({ service, state, headingRef, dispatch }: DateTimeStepProps) {
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-12">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-10">
       <div className="space-y-8">
         <h1 ref={headingRef} tabIndex={-1} className={headingClass}>
           Select a date and time for {service.name}
@@ -273,10 +273,14 @@ function DateTimeStep({ service, state, headingRef, dispatch }: DateTimeStepProp
   );
 }
 
+// Three equal columns: the first label aligns left, the middle one centres and the last aligns
+// right, so the circles sit at the left edge, the centre and the right edge. One line runs
+// behind them from the first circle's centre to the last's.
 function ProgressSteps({ current }: { current: number }) {
   return (
     <nav aria-label="Booking progress">
-      <ol className="flex items-center gap-2 text-sm sm:gap-3">
+      <ol className="relative grid grid-cols-3 text-[0.8125rem]">
+        <span aria-hidden className="absolute inset-x-3.5 top-3.5 h-px bg-line" />
         {STEPS.map((label, index) => {
           const isDone = index < current;
           const isCurrent = index === current;
@@ -284,23 +288,22 @@ function ProgressSteps({ current }: { current: number }) {
             <li
               key={label}
               aria-current={isCurrent ? "step" : undefined}
-              className="flex flex-1 items-center gap-2 last:flex-none sm:gap-3"
+              className="relative flex flex-col items-center gap-1.5 first-of-type:items-start last-of-type:items-end"
             >
               <span
                 className={cn(
-                  "grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold",
+                  "grid size-7 place-items-center rounded-full text-xs font-semibold",
                   isCurrent && "bg-wine text-white",
                   isDone && "bg-blush text-wine",
-                  !isCurrent && !isDone && "border border-line-strong/60 text-ink-muted",
+                  !isCurrent && !isDone && "border border-line-strong/60 bg-canvas text-ink-muted",
                 )}
               >
                 {isDone ? <Check aria-hidden className="size-4" /> : index + 1}
               </span>
-              <span className={cn("whitespace-nowrap", isCurrent ? "font-semibold" : "text-ink-muted max-sm:sr-only")}>
+              <span className={cn("whitespace-nowrap", isCurrent ? "font-semibold" : "text-ink-muted")}>
                 {label}
                 {isDone && <span className="sr-only"> (done)</span>}
               </span>
-              {index < STEPS.length - 1 && <span aria-hidden className="h-px flex-1 bg-line" />}
             </li>
           );
         })}
@@ -311,12 +314,12 @@ function ProgressSteps({ current }: { current: number }) {
 
 export function BookingFlowSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-page px-4 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto w-full max-w-booking px-4 py-6 sm:px-6 sm:py-8">
       <p role="status" className="sr-only">
         Loading booking
       </p>
-      <Skeleton className="h-7 w-full max-w-md" />
-      <div className="mt-6 grid gap-8 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-12">
+      <ProgressSteps current={0} />
+      <div className="mt-6 grid gap-8 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-10">
         <div className="space-y-8">
           <Skeleton className="h-9 w-3/4" />
           <AvailabilityCalendarSkeleton />
