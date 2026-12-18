@@ -1,7 +1,13 @@
 import { skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/shared/utils/apiClient";
 import { toDateKey } from "@/shared/utils/datetime";
-import { clearAttempt, isBookingRefused, saveAttempt, type Attempt } from "../bookingFlow";
+import {
+  clearAttempt,
+  isBookingRefused,
+  saveAttempt,
+  saveConfirmation,
+  type Attempt,
+} from "../bookingFlow";
 import { createBooking, getCalendar, getSlots } from "../services/booking";
 
 const MAX_BOOKING_RETRIES = 2;
@@ -82,7 +88,10 @@ export function useCreateBooking(providerId: string) {
       failureCount < MAX_BOOKING_RETRIES && error instanceof ApiError && error.isRetryable,
     // Kept until the outcome is known, so a refresh mid-booking can retry with the same key.
     onMutate: (attempt) => saveAttempt(attempt),
-    onSuccess: (_booking, attempt) => clearAttempt(attempt.serviceId),
+    onSuccess: (booking, attempt) => {
+      clearAttempt(attempt.serviceId);
+      saveConfirmation({ attempt, booking });
+    },
     onError: (error, attempt) => {
       if (isBookingRefused(error)) clearAttempt(attempt.serviceId);
     },

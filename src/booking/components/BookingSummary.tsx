@@ -12,7 +12,7 @@ import type { Slot } from "../services/booking";
 import type { BookableService } from "./BookingFlow";
 
 // The API has no duration field; every slot is 30 minutes.
-const APPOINTMENT_MINUTES = 30;
+export const APPOINTMENT_MINUTES = 30;
 
 type SummaryAction = {
   label: string;

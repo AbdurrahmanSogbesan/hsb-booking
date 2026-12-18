@@ -13,8 +13,10 @@ import {
   type BookingState,
   bookingFailedAction,
   bookingReducer,
+  clearConfirmation,
   createBookingState,
   loadAttempt,
+  loadConfirmation,
   nextAttempt,
 } from "../bookingFlow";
 import { useCreateBooking, useNextAvailableDate } from "../hooks/booking";
@@ -80,7 +82,7 @@ export function BookingFlow({ service }: { service: BookableService }) {
   // BookingFlow only mounts once the service has loaded in the browser, after hydration,
   // so reading sessionStorage here can't make the server and client renders differ.
   const [state, dispatch] = useReducer(bookingReducer, service.id, (serviceId) =>
-    createBookingState(serviceId, loadAttempt(serviceId)),
+    createBookingState(serviceId, loadAttempt(serviceId), loadConfirmation(serviceId)),
   );
   const booking = useCreateBooking(service.providerId);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -228,8 +230,12 @@ export function BookingFlow({ service }: { service: BookableService }) {
             service={service}
             booking={state.booking}
             email={state.attempt.email}
+            restored={state.restored}
             headingRef={headingRef}
-            onBookAnother={() => dispatch({ type: "START_OVER" })}
+            onBookAnother={() => {
+              clearConfirmation(service.id);
+              dispatch({ type: "START_OVER" });
+            }}
           />
         )}
       </div>

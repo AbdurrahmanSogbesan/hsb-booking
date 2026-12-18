@@ -4,6 +4,7 @@ import { providerDateTimeISO } from "@/shared/utils/datetime";
 import { bookingConflictOf, type Booking, type Slot } from "./services/booking";
 
 const ATTEMPT_STORAGE_PREFIX = "hsb:booking-attempt:";
+const CONFIRMATION_STORAGE_PREFIX = "hsb:booking-confirmation:";
 
 export type Attempt = {
   idempotencyKey: string;
@@ -12,6 +13,11 @@ export type Attempt = {
   slot: Slot;
   email: string;
   startsAt: string;
+};
+
+export type Confirmation = {
+  attempt: Attempt;
+  booking: Booking;
 };
 
 export type BookingRejection =
@@ -45,7 +51,8 @@ export type BookingState = SharedState &
       }
     | { step: "submitting"; attempt: Attempt; isRetry: boolean }
     | { step: "uncertain"; attempt: Attempt }
-    | { step: "confirmed"; attempt: Attempt; booking: Booking }
+    // restored: shown again after a refresh rather than just confirmed.
+    | { step: "confirmed"; attempt: Attempt; booking: Booking; restored: boolean }
   );
 
 type DetailsState = Extract<BookingState, { step: "details" }>;
@@ -68,11 +75,17 @@ function sharedOf({ serviceId, email, takenSlots }: BookingState): SharedState {
   return { serviceId, email, takenSlots };
 }
 
-export function createBookingState(serviceId: string, savedAttempt: Attempt | null): BookingState {
-  const shared = { serviceId, email: savedAttempt?.email ?? "", takenSlots: {} };
+export function createBookingState(
+  serviceId: string,
+  savedAttempt: Attempt | null,
+  savedConfirmation: Confirmation | null,
+): BookingState {
+  const email = savedAttempt?.email ?? savedConfirmation?.attempt.email ?? "";
+  const shared = { serviceId, email, takenSlots: {} };
   // A saved attempt means the page was left before its outcome was known, so it resumes
   // as unknown and can only be retried with the same key.
   if (savedAttempt) return { ...shared, step: "uncertain", attempt: savedAttempt };
+  if (savedConfirmation) return { ...shared, step: "confirmed", ...savedConfirmation, restored: true };
   return { ...shared, step: "dateTime", date: null, slot: null, slotTaken: false, attempt: null };
 }
 
@@ -143,7 +156,13 @@ export function bookingReducer(state: BookingState, action: BookingAction): Book
 
     case "BOOKING_CONFIRMED":
       if (state.step !== "submitting") return state;
-      return { ...shared, step: "confirmed", attempt: state.attempt, booking: action.booking };
+      return {
+        ...shared,
+        step: "confirmed",
+        attempt: state.attempt,
+        booking: action.booking,
+        restored: false,
+      };
 
     case "BOOKING_CONFLICT": {
       if (state.step !== "submitting") return state;
@@ -259,6 +278,54 @@ export function saveAttempt(attempt: Attempt) {
 export function clearAttempt(serviceId: string) {
   try {
     sessionStorage.removeItem(attemptStorageKey(serviceId));
+  } catch {
+    // Nothing was saved if storage is unavailable.
+  }
+}
+
+const confirmationSchema = z.object({
+  attempt: attemptSchema,
+  booking: z.object({
+    id: z.string(),
+    providerId: z.string(),
+    serviceId: z.string(),
+    startsAt: z.string(),
+  }),
+});
+
+function confirmationStorageKey(serviceId: string) {
+  return `${CONFIRMATION_STORAGE_PREFIX}${serviceId}`;
+}
+
+// Kept so a refresh shows the confirmation again. Checked against the service, so one
+// service's booking never shows on another's page.
+export function loadConfirmation(serviceId: string): Confirmation | null {
+  try {
+    const stored = sessionStorage.getItem(confirmationStorageKey(serviceId));
+    if (!stored) return null;
+    const parsed = confirmationSchema.safeParse(JSON.parse(stored));
+    if (!parsed.success) return null;
+    const { attempt, booking } = parsed.data;
+    return attempt.serviceId === serviceId && booking.serviceId === serviceId ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveConfirmation(confirmation: Confirmation) {
+  try {
+    sessionStorage.setItem(
+      confirmationStorageKey(confirmation.attempt.serviceId),
+      JSON.stringify(confirmation),
+    );
+  } catch {
+    // Not saved: a refresh starts a new booking instead of showing this one again.
+  }
+}
+
+export function clearConfirmation(serviceId: string) {
+  try {
+    sessionStorage.removeItem(confirmationStorageKey(serviceId));
   } catch {
     // Nothing was saved if storage is unavailable.
   }

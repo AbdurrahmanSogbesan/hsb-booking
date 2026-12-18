@@ -34,6 +34,18 @@
   --container-booking: 58rem;
 
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* For a path with pathLength="1" and stroke-dasharray: 1. */
+  --animate-draw-tick: draw-tick 400ms var(--ease-out-strong) 120ms both;
+
+  @keyframes draw-tick {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
 }
 
 @utility pressable {
