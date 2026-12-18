@@ -4,6 +4,7 @@ import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import { Button, buttonStyles } from "@/shared/components/Button";
 import { formatDay, formatTimeRange, PROVIDER_TIME_ZONE_LABEL } from "@/shared/utils/datetime";
 import { cn, formatPrice } from "@/shared/utils/utils";
+import { clearConfirmation } from "../bookingFlow";
 import { buildCalendarFile, downloadCalendarFile } from "../calendarFile";
 import type { Booking } from "../services/booking";
 import type { BookableService } from "./BookingFlow";
@@ -142,7 +143,11 @@ export function BookingConfirmation({
         <Button variant="secondary" size="lg" pressable onClick={onBookAnother}>
           Book another time
         </Button>
-        <Link href="/" className={buttonStyles({ size: "lg", pressable: true })}>
+        <Link
+          href="/"
+          onClick={() => clearConfirmation(booking.serviceId)}
+          className={buttonStyles({ size: "lg", pressable: true })}
+        >
           Browse services
         </Link>
       </div>

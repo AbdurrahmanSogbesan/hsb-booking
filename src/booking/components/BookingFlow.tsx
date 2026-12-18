@@ -1,7 +1,15 @@
 "use client";
 
 import { Check, CircleHelp } from "lucide-react";
-import { type Dispatch, type Ref, useEffect, useReducer, useRef } from "react";
+import {
+  type Dispatch,
+  type Ref,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+} from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/shared/components/Button";
 import { Skeleton } from "@/shared/components/Skeleton";
@@ -88,6 +96,14 @@ export function BookingFlow({ service }: { service: BookableService }) {
   const formRef = useRef<HTMLFormElement>(null);
   const view = viewOf(state);
   const shownView = useRef(view);
+
+  const dropStaleConfirmation = useEffectEvent(() => {
+    if (state.step === "confirmed" && !loadConfirmation(service.id)) dispatch({ type: "START_OVER" });
+  });
+
+  // Next keeps this page's state while it's hidden and re-runs Effects when it's shown again.
+  // A confirmation cleared by leaving, or expired meanwhile, must not come back with it.
+  useLayoutEffect(() => dropStaleConfirmation(), []);
 
   // Moves focus to the new step's heading. Skipped on the first render, so loading the
   // page doesn't pull focus away from the top.

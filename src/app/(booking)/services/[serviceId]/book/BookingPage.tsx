@@ -2,7 +2,7 @@
 
 import { ChevronLeft, X } from "lucide-react";
 import Link from "next/link";
-import { BookingFlow, BookingFlowSkeleton } from "@/booking";
+import { BookingFlow, BookingFlowSkeleton, clearConfirmation } from "@/booking";
 import { ServiceNotFound, useService } from "@/catalog";
 import { ErrorState } from "@/shared/components/ErrorState";
 import { Skeleton } from "@/shared/components/Skeleton";
@@ -56,12 +56,15 @@ const topBarInnerClass = "mx-auto flex h-14 w-full max-w-booking items-center ju
 
 export function BookingTopBar({ serviceId }: { serviceId: string }) {
   const serviceHref = `/services/${serviceId}`;
+  // Leaving ends the confirmation, so booking this service again opens the calendar.
+  const leave = () => clearConfirmation(serviceId);
 
   return (
     <nav aria-label="Booking" className={topBarClass}>
       <div className={topBarInnerClass}>
         <Link
           href={serviceHref}
+          onClick={leave}
           className="-ml-2 inline-flex items-center gap-1 rounded-control px-2 py-1.5 text-sm font-medium text-ink-muted hover:text-ink"
         >
           <ChevronLeft aria-hidden className="size-4" />
@@ -69,6 +72,7 @@ export function BookingTopBar({ serviceId }: { serviceId: string }) {
         </Link>
         <Link
           href={serviceHref}
+          onClick={leave}
           aria-label="Close booking"
           className="-mr-2 grid size-10 place-items-center rounded-full text-ink-muted hover:bg-blush hover:text-ink"
         >

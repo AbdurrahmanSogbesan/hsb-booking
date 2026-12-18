@@ -5,6 +5,8 @@ import { bookingConflictOf, type Booking, type Slot } from "./services/booking";
 
 const ATTEMPT_STORAGE_PREFIX = "hsb:booking-attempt:";
 const CONFIRMATION_STORAGE_PREFIX = "hsb:booking-confirmation:";
+// Long enough to survive a refresh, short enough that booking again later starts fresh.
+const CONFIRMATION_TTL_MS = 30 * 60_000;
 
 export type Attempt = {
   idempotencyKey: string;
@@ -289,6 +291,7 @@ const confirmationSchema = z.object({
     serviceId: z.string(),
     startsAt: z.string(),
   }),
+  savedAt: z.number(),
 });
 
 function confirmationStorageKey(serviceId: string) {
@@ -301,8 +304,11 @@ export function loadConfirmation(serviceId: string): Confirmation | null {
     if (!stored) return null;
     const parsed = confirmationSchema.safeParse(JSON.parse(stored));
     if (!parsed.success) return null;
-    const { attempt, booking } = parsed.data;
-    return attempt.serviceId === serviceId && booking.serviceId === serviceId ? parsed.data : null;
+    const { attempt, booking, savedAt } = parsed.data;
+    if (Date.now() - savedAt > CONFIRMATION_TTL_MS) return null;
+    return attempt.serviceId === serviceId && booking.serviceId === serviceId
+      ? { attempt, booking }
+      : null;
   } catch {
     return null;
   }
@@ -312,7 +318,7 @@ export function saveConfirmation(confirmation: Confirmation) {
   try {
     sessionStorage.setItem(
       confirmationStorageKey(confirmation.attempt.serviceId),
-      JSON.stringify(confirmation),
+      JSON.stringify({ ...confirmation, savedAt: Date.now() }),
     );
   } catch {
     // A refresh will start a new booking instead.
