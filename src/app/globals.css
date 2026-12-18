@@ -39,6 +39,7 @@
 @layer base {
   html {
     color-scheme: light;
+    scroll-padding-top: 5rem;
     -webkit-tap-highlight-color: transparent;
   }
 
