@@ -62,7 +62,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
+  /* Fading isn't movement, so elements marked data-fade keep their opacity transition. */
+  *:not([data-fade]),
   ::before,
   ::after {
     animation-duration: 0.01ms !important;

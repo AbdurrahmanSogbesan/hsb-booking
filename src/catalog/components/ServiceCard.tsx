@@ -1,7 +1,8 @@
 import { ImageOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { formatPrice } from "@/shared/utils/utils";
+import { useState } from "react";
+import { cn, formatPrice } from "@/shared/utils/utils";
 import type { ServiceSummary } from "../services/catalog";
 
 type ServiceCardProps = {
@@ -11,12 +12,10 @@ type ServiceCardProps = {
 
 export function ServiceCard({ service, preloadImage = false }: ServiceCardProps) {
   const [imageUrl] = service.imageUrls;
+  const [isImageLoaded, setIsImageLoaded] = useState(false);
 
   return (
-    <Link
-      href={`/services/${service.id}`}
-      className="flex h-full flex-col rounded-card border border-line bg-white p-3 transition-colors hover:border-blush-strong"
-    >
+    <Link href={`/services/${service.id}`} className="group block rounded-[0.9rem]">
       <div className="relative aspect-[4/3] overflow-hidden rounded-[0.9rem] bg-blush">
         {imageUrl ? (
           <Image
@@ -24,8 +23,13 @@ export function ServiceCard({ service, preloadImage = false }: ServiceCardProps)
             alt=""
             fill
             preload={preloadImage}
-            sizes="(min-width: 1280px) 280px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className="object-cover"
+            sizes="(min-width: 1024px) 270px, (min-width: 768px) 33vw, (min-width: 360px) 50vw, 100vw"
+            onLoad={() => setIsImageLoaded(true)}
+            data-fade
+            className={cn(
+              "object-cover opacity-0 transition-opacity duration-200",
+              isImageLoaded && "opacity-100",
+            )}
           />
         ) : (
           <div className="grid h-full place-items-center text-wine/50">
@@ -33,11 +37,11 @@ export function ServiceCard({ service, preloadImage = false }: ServiceCardProps)
           </div>
         )}
       </div>
-      <div className="flex flex-1 flex-col px-1 pt-3 pb-1">
-        <h3 className="leading-snug font-semibold">{service.name}</h3>
-        <p className="mt-0.5 text-sm text-ink-muted">{service.provider.name}</p>
-        <p className="mt-auto pt-3 font-semibold">{formatPrice(service.priceKobo)}</p>
-      </div>
+      <h3 className="mt-3 text-[0.9375rem] leading-snug font-semibold group-hover:underline">
+        {service.name}
+      </h3>
+      <p className="mt-0.5 text-sm text-ink-muted">{service.provider.name}</p>
+      <p className="mt-1.5 text-[0.9375rem] font-medium">{formatPrice(service.priceKobo)}</p>
     </Link>
   );
 }
