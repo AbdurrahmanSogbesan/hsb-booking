@@ -1,7 +1,9 @@
 import { cacheLife } from "next/cache";
-import { apiPost, retryTransient } from "@/shared/utils/apiClient";
+import { cache } from "react";
+import { ApiError, apiGet, apiPost, retryTransient } from "@/shared/utils/apiClient";
 
 const CATEGORIES_PER_PAGE = 100;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type Category = {
   id: string;
@@ -18,6 +20,8 @@ export type ServiceSummary = {
   imageUrls: string[];
   provider: { id: string; name: string };
 };
+
+export type Service = ServiceSummary & { category: Category };
 
 export type Pagination = {
   total: number;
@@ -59,6 +63,20 @@ export async function listServices(request: ListServicesRequest) {
     } satisfies Pagination,
   };
 }
+
+export const getService = cache(async (id: string): Promise<Service | null> => {
+  if (!UUID_PATTERN.test(id)) return null;
+
+  try {
+    const { price, ...service } = await retryTransient(() =>
+      apiGet<Omit<Service, "priceKobo"> & { price: number }>(`/services/${id}`),
+    );
+    return { ...service, priceKobo: price };
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 404 || error.status === 400)) return null;
+    throw error;
+  }
+});
 
 // Categories are reference data, not booking data, so caching them keeps the
 // filters instant on every filter change instead of refetching each time.
