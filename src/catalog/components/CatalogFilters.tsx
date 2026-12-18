@@ -89,7 +89,9 @@ function CategoryChips({ categories, query }: { categories: Category[]; query: C
           {categories.map((category) => (
             <label
               key={category.id}
-              className="flex-none cursor-pointer"
+              // relative keeps the hidden checkbox inside the chip row; without it the
+              // checkbox is placed against the page and widens it.
+              className="relative flex-none cursor-pointer"
               // The checkbox is visually hidden, so bring the whole chip into view.
               onFocus={(event) =>
                 event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })
