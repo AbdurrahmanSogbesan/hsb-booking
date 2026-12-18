@@ -1,0 +1,89 @@
+"use client";
+
+import { ChevronLeft, X } from "lucide-react";
+import Link from "next/link";
+import { BookingFlow, BookingFlowSkeleton } from "@/booking";
+import { ServiceNotFound, useService } from "@/catalog";
+import { ErrorState } from "@/shared/components/ErrorState";
+import { Skeleton } from "@/shared/components/Skeleton";
+import { ApiError } from "@/shared/utils/apiClient";
+
+// The app layer joins the two modules: catalog loads the service, booking books it.
+export function BookingPage({ serviceId }: { serviceId: string }) {
+  const { data: service, error, refetch } = useService(serviceId);
+
+  if (service) {
+    return (
+      <BookingFlow
+        service={{
+          id: service.id,
+          name: service.name,
+          priceKobo: service.priceKobo,
+          providerId: service.provider.id,
+          providerName: service.provider.name,
+        }}
+      />
+    );
+  }
+
+  if (!error) return <BookingFlowSkeleton />;
+
+  return (
+    <div className="mx-auto w-full max-w-page px-4 py-8 sm:px-6 sm:py-12">
+      {error instanceof ApiError && (error.status === 404 || error.status === 400) ? (
+        <>
+          <meta name="robots" content="noindex" />
+          <ServiceNotFound />
+        </>
+      ) : (
+        <ErrorState
+          title="This service didn't load"
+          description="The server is slow or had a problem. Try again in a moment."
+          onRetry={() => refetch()}
+        />
+      )}
+    </div>
+  );
+}
+
+const topBarClass = "border-b border-line bg-white";
+const topBarInnerClass = "mx-auto flex h-14 w-full max-w-page items-center justify-between px-4 sm:px-6";
+
+export function BookingTopBar({ serviceId }: { serviceId: string }) {
+  const serviceHref = `/services/${serviceId}`;
+
+  return (
+    <nav aria-label="Booking" className={topBarClass}>
+      <div className={topBarInnerClass}>
+        <Link
+          href={serviceHref}
+          className="-ml-2 inline-flex items-center gap-1 rounded-control px-2 py-1.5 text-sm font-medium text-ink-muted hover:text-ink"
+        >
+          <ChevronLeft aria-hidden className="size-4" />
+          Back to service
+        </Link>
+        <Link
+          href={serviceHref}
+          aria-label="Close booking"
+          className="-mr-2 grid size-10 place-items-center rounded-full text-ink-muted hover:bg-blush hover:text-ink"
+        >
+          <X aria-hidden className="size-5" />
+        </Link>
+      </div>
+    </nav>
+  );
+}
+
+export function BookingPageSkeleton() {
+  return (
+    <>
+      <div className={topBarClass}>
+        <div className={topBarInnerClass}>
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="size-8 rounded-full" />
+        </div>
+      </div>
+      <BookingFlowSkeleton />
+    </>
+  );
+}
