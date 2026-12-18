@@ -294,7 +294,7 @@ function PriceInput({
           onChange={(event) => onChange(event.currentTarget.value.replace(/[\s,]/g, ""))}
           aria-invalid={isInvalid || undefined}
           aria-describedby={isInvalid ? errorId : undefined}
-          className="h-11 w-full rounded-control border border-line-strong bg-white pr-3 pl-7 text-sm placeholder:text-ink-muted/70 aria-invalid:border-danger"
+          className="h-11 w-full rounded-control border border-line-strong bg-white pr-3 pl-7 text-sm placeholder:text-ink-muted aria-invalid:border-danger"
         />
       </div>
     </div>

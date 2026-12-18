@@ -91,7 +91,7 @@ export function BookingForm({
           aria-describedby={fieldError ? `${errorId} ${helperId}` : helperId}
           className={cn(
             "mt-1.5 block h-12 w-full rounded-control border bg-white px-4 text-base",
-            "placeholder:text-ink-muted/70 read-only:bg-canvas",
+            "placeholder:text-ink-muted read-only:bg-canvas",
             fieldError ? "border-danger" : "border-line-strong",
           )}
           placeholder="name@example.com"
