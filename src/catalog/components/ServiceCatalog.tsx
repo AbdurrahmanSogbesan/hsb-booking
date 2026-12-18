@@ -213,7 +213,9 @@ function ResultsSkeleton() {
       <p role="status" className="sr-only">
         Loading services
       </p>
-      <Skeleton className="mb-4 h-4 w-28" />
+      <div className="mb-4 flex h-5 items-center">
+        <Skeleton className="h-4 w-28" />
+      </div>
       <div className="grid grid-cols-1 gap-x-3 gap-y-6 min-[22.5rem]:grid-cols-2 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
         {Array.from({ length: 8 }, (_, index) => (
           <div key={index}>
