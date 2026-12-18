@@ -273,7 +273,7 @@ function PriceInput({
           autoComplete="off"
           placeholder="Any"
           value={value}
-          onChange={(event) => onChange(event.currentTarget.value.replaceAll(",", ""))}
+          onChange={(event) => onChange(event.currentTarget.value.replace(/[\s,]/g, ""))}
           aria-invalid={isInvalid || undefined}
           aria-describedby={isInvalid ? errorId : undefined}
           className={cn(
