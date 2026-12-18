@@ -52,7 +52,7 @@ type DetailsState = Extract<BookingState, { step: "details" }>;
 
 export type BookingAction =
   | { type: "SELECT_DATE"; date: string }
-  | { type: "SELECT_SLOT"; slot: Slot }
+  | { type: "SELECT_SLOT"; date: string; slot: Slot }
   | { type: "CONTINUE" }
   | { type: "CHANGE_DATE_TIME" }
   | { type: "SET_EMAIL"; email: string }
@@ -91,13 +91,15 @@ export function bookingReducer(state: BookingState, action: BookingAction): Book
         attempt: state.attempt,
       };
 
+    // Carries its date, because the date on screen can be the first open one rather than a
+    // date the customer picked.
     case "SELECT_SLOT":
-      if (state.step !== "dateTime" || state.date === null) return state;
-      if (state.takenSlots[state.date]?.includes(action.slot.start)) return state;
+      if (state.step !== "dateTime") return state;
+      if (state.takenSlots[action.date]?.includes(action.slot.start)) return state;
       return {
         ...shared,
         step: "dateTime",
-        date: state.date,
+        date: action.date,
         slot: action.slot,
         slotTaken: false,
         attempt: state.attempt,

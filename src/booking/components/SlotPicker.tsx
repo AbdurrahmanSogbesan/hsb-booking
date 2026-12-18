@@ -1,6 +1,7 @@
 "use client";
 
 import { Clock, TriangleAlert } from "lucide-react";
+import type { Ref } from "react";
 import { ErrorState } from "@/shared/components/ErrorState";
 import { Skeleton } from "@/shared/components/Skeleton";
 import {
@@ -30,6 +31,7 @@ type SlotPickerProps = {
   takenSlots: Record<string, string[]>;
   selectedSlot: Slot | null;
   notice: string | null;
+  headingRef?: Ref<HTMLHeadingElement>;
   onSelectSlot: (slot: Slot) => void;
 };
 
@@ -40,6 +42,7 @@ export function SlotPicker({
   takenSlots,
   selectedSlot,
   notice,
+  headingRef,
   onSelectSlot,
 }: SlotPickerProps) {
   const slots = useSlots(providerId, serviceId, date);
@@ -59,7 +62,7 @@ export function SlotPicker({
   return (
     <section aria-labelledby="slots-heading" className="space-y-4">
       <div>
-        <h2 id="slots-heading" className="text-lg font-semibold">
+        <h2 ref={headingRef} id="slots-heading" className="text-lg font-semibold">
           Times on {formatDay(providerDateTime(date))}
         </h2>
         <p className="mt-0.5 text-sm text-ink-muted">

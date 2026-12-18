@@ -17,7 +17,7 @@ import {
   loadAttempt,
   nextAttempt,
 } from "../bookingFlow";
-import { useCreateBooking } from "../hooks/booking";
+import { useCreateBooking, useNextAvailableDate } from "../hooks/booking";
 import { AvailabilityCalendar, AvailabilityCalendarSkeleton } from "./AvailabilityCalendar";
 import { BookingConfirmation } from "./BookingConfirmation";
 import { BookingForm } from "./BookingForm";
@@ -234,7 +234,29 @@ type DateTimeStepProps = {
   dispatch: Dispatch<BookingAction>;
 };
 
+// Leaves room below the times heading for the mobile bar and a first row of times.
+const TIMES_VISIBLE_MARGIN = 120;
+
+function revealTimes(heading: HTMLElement | null) {
+  if (!heading) return;
+  const { top } = heading.getBoundingClientRect();
+  if (top >= 0 && top <= window.innerHeight - TIMES_VISIBLE_MARGIN) return;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: window.scrollY + top - 16, behavior: reduceMotion ? "auto" : "smooth" });
+}
+
 function DateTimeStep({ service, state, headingRef, dispatch }: DateTimeStepProps) {
+  const nextAvailable = useNextAvailableDate(service.providerId, service.id);
+  const timesHeadingRef = useRef<HTMLHeadingElement>(null);
+  // Until the customer picks a date, the first open one shows with its times.
+  const date = state.date ?? nextAvailable.data ?? null;
+
+  function selectDate(nextDate: string) {
+    // Rendered first, so the times heading exists and sits where it will be when measured.
+    flushSync(() => dispatch({ type: "SELECT_DATE", date: nextDate }));
+    revealTimes(timesHeadingRef.current);
+  }
+
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-10">
       <div className="space-y-8">
@@ -244,22 +266,23 @@ function DateTimeStep({ service, state, headingRef, dispatch }: DateTimeStepProp
         <AvailabilityCalendar
           providerId={service.providerId}
           serviceId={service.id}
-          selectedDate={state.date}
-          onSelectDate={(date) => dispatch({ type: "SELECT_DATE", date })}
+          selectedDate={date}
+          onSelectDate={selectDate}
         />
         <SlotPicker
           providerId={service.providerId}
           serviceId={service.id}
-          date={state.date}
+          date={date}
           takenSlots={state.takenSlots}
           selectedSlot={state.slot}
           notice={state.slotTaken ? SLOT_TAKEN_MESSAGE : null}
-          onSelectSlot={(slot) => dispatch({ type: "SELECT_SLOT", slot })}
+          headingRef={timesHeadingRef}
+          onSelectSlot={(slot) => date && dispatch({ type: "SELECT_SLOT", date, slot })}
         />
       </div>
       <BookingSummary
         service={service}
-        date={state.date}
+        date={date}
         slot={state.slot}
         barOnMobile
         action={{
