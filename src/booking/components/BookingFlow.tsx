@@ -1,0 +1,328 @@
+"use client";
+
+import { Check, CircleHelp } from "lucide-react";
+import { type Dispatch, type Ref, useEffect, useReducer, useRef } from "react";
+import { flushSync } from "react-dom";
+import { Button } from "@/shared/components/Button";
+import { Skeleton } from "@/shared/components/Skeleton";
+import { formatDateTime } from "@/shared/utils/datetime";
+import { cn } from "@/shared/utils/utils";
+import {
+  type Attempt,
+  type BookingAction,
+  type BookingState,
+  bookingFailedAction,
+  bookingReducer,
+  createBookingState,
+  loadAttempt,
+  nextAttempt,
+} from "../bookingFlow";
+import { useCreateBooking } from "../hooks/booking";
+import { AvailabilityCalendar, AvailabilityCalendarSkeleton } from "./AvailabilityCalendar";
+import { BookingConfirmation } from "./BookingConfirmation";
+import { BookingForm } from "./BookingForm";
+import { BookingSummary } from "./BookingSummary";
+import { SlotPicker } from "./SlotPicker";
+
+export type BookableService = {
+  id: string;
+  name: string;
+  priceKobo: number;
+  providerId: string;
+  providerName: string;
+};
+
+type View = "dateTime" | "details" | "unknown" | "confirmed";
+
+const STEPS = ["Date & time", "Details", "Confirmed"];
+const STEP_INDEX: Record<View, number> = { dateTime: 0, details: 1, unknown: 1, confirmed: 2 };
+
+const SLOT_TAKEN_MESSAGE = "That time was just booked. Please pick another.";
+
+function viewOf(state: BookingState): View {
+  switch (state.step) {
+    case "dateTime":
+      return "dateTime";
+    case "details":
+      return "details";
+    case "submitting":
+      return state.isRetry ? "unknown" : "details";
+    case "uncertain":
+      return "unknown";
+    case "confirmed":
+      return "confirmed";
+  }
+}
+
+function announcementFor(state: BookingState, isRetrying: boolean) {
+  switch (state.step) {
+    case "dateTime":
+      return state.slotTaken ? SLOT_TAKEN_MESSAGE : "";
+    case "submitting":
+      if (state.isRetry) return "Trying your booking again…";
+      return isRetrying ? "We're confirming your booking…" : "Booking your appointment…";
+    case "uncertain":
+      return "We couldn't confirm your booking yet.";
+    case "confirmed":
+      return "Booking confirmed.";
+    default:
+      return "";
+  }
+}
+
+const headingClass = "text-title font-semibold sm:text-display";
+
+export function BookingFlow({ service }: { service: BookableService }) {
+  // BookingFlow only mounts once the service has loaded in the browser, after hydration,
+  // so reading sessionStorage here can't make the server and client renders differ.
+  const [state, dispatch] = useReducer(bookingReducer, service.id, (serviceId) =>
+    createBookingState(serviceId, loadAttempt(serviceId)),
+  );
+  const booking = useCreateBooking(service.providerId);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const view = viewOf(state);
+  const shownView = useRef(view);
+
+  // Moves focus to the new step's heading. Skipped on the first render, so loading the
+  // page doesn't pull focus away from the top.
+  useEffect(() => {
+    if (shownView.current === view) return;
+    shownView.current = view;
+    headingRef.current?.focus();
+  }, [view]);
+
+  function send(attempt: Attempt) {
+    booking.mutate(attempt, {
+      onSuccess: (result) => dispatch({ type: "BOOKING_CONFIRMED", booking: result }),
+      onError: (error) => {
+        const action = bookingFailedAction(error);
+        flushSync(() => dispatch(action));
+        // The submit button is disabled while sending, which drops focus. Put it on the
+        // problem so the customer hears it and can fix it straight away.
+        if (action.type === "BOOKING_REJECTED") {
+          formRef.current
+            ?.querySelector<HTMLElement>('[aria-invalid="true"], [role="alert"]')
+            ?.focus();
+        }
+      },
+    });
+  }
+
+  function submit(email: string) {
+    if (state.step !== "details") return;
+    const attempt = nextAttempt(state, email);
+    dispatch({ type: "SUBMIT", attempt });
+    send(attempt);
+  }
+
+  function retry() {
+    if (state.step !== "uncertain") return;
+    dispatch({ type: "RETRY" });
+    send(state.attempt);
+  }
+
+  const isRetrying = state.step === "submitting" && booking.failureCount > 0;
+
+  return (
+    <div
+      className={cn(
+        "mx-auto w-full max-w-page px-4 py-6 sm:px-6 sm:py-8",
+        view === "dateTime" && "pb-28 lg:pb-8",
+      )}
+    >
+      <title>{`Book ${service.name} | HSB Booking`}</title>
+      <p role="status" className="sr-only">
+        {announcementFor(state, isRetrying)}
+      </p>
+      <ProgressSteps current={STEP_INDEX[view]} />
+
+      <div className="mt-6 sm:mt-8">
+        {state.step === "dateTime" && (
+          <DateTimeStep
+            service={service}
+            state={state}
+            headingRef={headingRef}
+            dispatch={dispatch}
+          />
+        )}
+
+        {view === "details" && (state.step === "details" || state.step === "submitting") && (
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-12">
+            <div className="lg:col-start-1">
+              <h1 ref={headingRef} tabIndex={-1} className={headingClass}>
+                Your details
+              </h1>
+              <p className="mt-2 text-ink-muted">Enter your email to confirm the booking.</p>
+            </div>
+            <BookingSummary
+              service={service}
+              date={state.step === "details" ? state.date : state.attempt.date}
+              slot={state.step === "details" ? state.slot : state.attempt.slot}
+              action={{
+                label: "Change date & time",
+                variant: "secondary",
+                onClick: () => dispatch({ type: "CHANGE_DATE_TIME" }),
+                disabled: state.step === "submitting",
+              }}
+              className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+            />
+            <div className="lg:col-start-1 lg:max-w-md">
+              <BookingForm
+                ref={formRef}
+                email={state.email}
+                onEmailChange={(email) => dispatch({ type: "SET_EMAIL", email })}
+                onSubmit={submit}
+                isSubmitting={state.step === "submitting"}
+                isRetrying={isRetrying}
+                rejection={state.step === "details" ? state.error : null}
+                serverEmailError={serverEmailError(state)}
+              />
+            </div>
+          </div>
+        )}
+
+        {view === "unknown" && (state.step === "uncertain" || state.step === "submitting") && (
+          <div className="mx-auto max-w-lg text-center">
+            <div aria-hidden className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-warning-soft text-warning">
+              <CircleHelp className="size-7" />
+            </div>
+            <h1 ref={headingRef} tabIndex={-1} className={headingClass}>
+              We couldn&apos;t confirm your booking yet.
+            </h1>
+            <p className="mt-2 text-ink-muted">Try again. You won&apos;t be booked twice.</p>
+            <p className="mt-4 rounded-control bg-white p-4 text-sm">
+              {service.name} on {formatDateTime(new Date(state.attempt.startsAt))} for{" "}
+              <span className="font-medium break-words">{state.attempt.email}</span>
+            </p>
+            <Button
+              size="lg"
+              onClick={retry}
+              isLoading={state.step === "submitting"}
+              className="mt-6"
+            >
+              Try again
+            </Button>
+          </div>
+        )}
+
+        {state.step === "confirmed" && (
+          <BookingConfirmation
+            service={service}
+            booking={state.booking}
+            email={state.attempt.email}
+            headingRef={headingRef}
+            onBookAnother={() => dispatch({ type: "START_OVER" })}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+// The API's 400 field error only applies to the email it was given.
+function serverEmailError(state: BookingState) {
+  if (state.step !== "details" || state.error?.reason !== "invalid") return null;
+  if (state.email !== state.attempt?.email) return null;
+  return state.error.fieldErrors?.email?.[0] ?? null;
+}
+
+type DateTimeStepProps = {
+  service: BookableService;
+  state: Extract<BookingState, { step: "dateTime" }>;
+  headingRef: Ref<HTMLHeadingElement>;
+  dispatch: Dispatch<BookingAction>;
+};
+
+function DateTimeStep({ service, state, headingRef, dispatch }: DateTimeStepProps) {
+  return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-12">
+      <div className="space-y-8">
+        <h1 ref={headingRef} tabIndex={-1} className={headingClass}>
+          Select a date and time for {service.name}
+        </h1>
+        <AvailabilityCalendar
+          providerId={service.providerId}
+          serviceId={service.id}
+          selectedDate={state.date}
+          onSelectDate={(date) => dispatch({ type: "SELECT_DATE", date })}
+        />
+        <SlotPicker
+          providerId={service.providerId}
+          serviceId={service.id}
+          date={state.date}
+          takenSlots={state.takenSlots}
+          selectedSlot={state.slot}
+          notice={state.slotTaken ? SLOT_TAKEN_MESSAGE : null}
+          onSelectSlot={(slot) => dispatch({ type: "SELECT_SLOT", slot })}
+        />
+      </div>
+      <BookingSummary
+        service={service}
+        date={state.date}
+        slot={state.slot}
+        barOnMobile
+        action={{
+          label: "Continue",
+          onClick: () => dispatch({ type: "CONTINUE" }),
+          disabled: state.slot === null,
+        }}
+        className="lg:self-start"
+      />
+    </div>
+  );
+}
+
+function ProgressSteps({ current }: { current: number }) {
+  return (
+    <nav aria-label="Booking progress">
+      <ol className="flex items-center gap-2 text-sm sm:gap-3">
+        {STEPS.map((label, index) => {
+          const isDone = index < current;
+          const isCurrent = index === current;
+          return (
+            <li
+              key={label}
+              aria-current={isCurrent ? "step" : undefined}
+              className="flex flex-1 items-center gap-2 last:flex-none sm:gap-3"
+            >
+              <span
+                className={cn(
+                  "grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold",
+                  isCurrent && "bg-wine text-white",
+                  isDone && "bg-blush text-wine",
+                  !isCurrent && !isDone && "border border-line-strong/60 text-ink-muted",
+                )}
+              >
+                {isDone ? <Check aria-hidden className="size-4" /> : index + 1}
+              </span>
+              <span className={cn("whitespace-nowrap", isCurrent ? "font-semibold" : "text-ink-muted max-sm:sr-only")}>
+                {label}
+                {isDone && <span className="sr-only"> (done)</span>}
+              </span>
+              {index < STEPS.length - 1 && <span aria-hidden className="h-px flex-1 bg-line" />}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+export function BookingFlowSkeleton() {
+  return (
+    <div className="mx-auto w-full max-w-page px-4 py-6 sm:px-6 sm:py-8">
+      <p role="status" className="sr-only">
+        Loading booking
+      </p>
+      <Skeleton className="h-7 w-full max-w-md" />
+      <div className="mt-6 grid gap-8 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-12">
+        <div className="space-y-8">
+          <Skeleton className="h-9 w-3/4" />
+          <AvailabilityCalendarSkeleton />
+        </div>
+        <Skeleton className="hidden h-64 rounded-card lg:block" />
+      </div>
+    </div>
+  );
+}
