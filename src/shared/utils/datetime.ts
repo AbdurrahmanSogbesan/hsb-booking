@@ -84,6 +84,11 @@ export function formatShortDay(date: Date) {
   return `${weekday}, ${day} ${month} ${year}`;
 }
 
+export function formatShortDayMonth(date: Date) {
+  const { weekday, day, month } = partsOf(shortDateParts, date);
+  return `${weekday}, ${day} ${month}`;
+}
+
 export function formatTime(date: Date) {
   const { hour, minute, dayPeriod } = partsOf(dateParts, date);
   return `${hour}:${minute} ${dayPeriod}`;
