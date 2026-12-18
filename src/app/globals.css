@@ -43,9 +43,14 @@
   /* Pointer presses only: keyboard activation stays still. */
   @media (prefers-reduced-motion: no-preference) {
     &:active:not(:disabled, [aria-disabled="true"], :focus-visible) {
-      scale: 0.97;
+      scale: var(--pressable-scale, 0.97);
     }
   }
+}
+
+/* Large surfaces like photo tiles: 0.97 visibly shrinks a 440px tile. */
+@utility pressable-subtle {
+  --pressable-scale: 0.99;
 }
 
 @theme inline {

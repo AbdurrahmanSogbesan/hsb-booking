@@ -157,7 +157,7 @@ function PhotoTile({ url, index, count, sizes, preload = false, onOpen }: PhotoT
       onClick={(event) => onOpen(index, event)}
       aria-label={`View photo ${index + 1} of ${count}`}
       className={cn(
-        "pressable relative block size-full min-h-0 overflow-hidden bg-blush",
+        "pressable pressable-subtle relative block size-full min-h-0 overflow-hidden bg-blush",
         "after:absolute after:inset-0 after:bg-ink after:opacity-0 after:transition-opacity after:duration-150 after:ease-[ease]",
         "[@media(hover:hover)_and_(pointer:fine)]:cursor-zoom-in [@media(hover:hover)_and_(pointer:fine)]:hover:after:opacity-8",
       )}
