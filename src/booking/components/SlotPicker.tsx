@@ -5,7 +5,7 @@ import type { Ref } from "react";
 import { ErrorState } from "@/shared/components/ErrorState";
 import { Skeleton } from "@/shared/components/Skeleton";
 import {
-  formatDay,
+  formatDayMonth,
   formatTime,
   PROVIDER_TIME_ZONE,
   PROVIDER_TIME_ZONE_LABEL,
@@ -23,6 +23,9 @@ const SLOT_GROUPS = [
   { label: "Afternoon", includes: (start: string) => start >= "12:00" && start < "17:00" },
   { label: "Evening", includes: (start: string) => start >= "17:00" },
 ];
+
+// Three columns on a 320px screen, five in the desktop column.
+const SLOT_GRID_CLASSES = "grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2";
 
 type SlotPickerProps = {
   providerId: string;
@@ -62,10 +65,10 @@ export function SlotPicker({
   return (
     <section aria-labelledby="slots-heading" className="space-y-4">
       <div>
-        <h2 ref={headingRef} id="slots-heading" className="text-lg font-semibold">
-          Times on {formatDay(providerDateTime(date))}
+        <h2 ref={headingRef} id="slots-heading" className="text-[1.0625rem] font-semibold">
+          Times on {formatDayMonth(providerDateTime(date))}
         </h2>
-        <p className="mt-0.5 text-sm text-ink-muted">
+        <p className="mt-0.5 text-[0.8125rem] text-ink-muted">
           Times shown in {PROVIDER_TIME_ZONE_LABEL} ({PROVIDER_TIME_ZONE})
         </p>
       </div>
@@ -98,10 +101,10 @@ export function SlotPicker({
 
             return (
               <div key={label} role="group" aria-labelledby={`slots-${label}`}>
-                <h3 id={`slots-${label}`} className="mb-2 text-sm font-medium text-ink-muted">
+                <h3 id={`slots-${label}`} className="mb-2 text-[0.8125rem] font-medium text-ink-muted">
                   {label}
                 </h3>
-                <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                <ul className={SLOT_GRID_CLASSES}>
                   {groupSlots.map((slot) => {
                     const isSelected = selectedSlot?.start === slot.start;
                     return (
@@ -111,10 +114,10 @@ export function SlotPicker({
                           aria-pressed={isSelected}
                           onClick={() => onSelectSlot(slot)}
                           className={cn(
-                            "h-11 w-full rounded-control border text-sm font-medium transition-colors",
+                            "pressable h-10.5 w-full rounded-control border text-sm font-medium tabular-nums",
                             isSelected
                               ? "border-wine bg-wine text-white"
-                              : "border-line bg-white hover:border-wine hover:bg-blush",
+                              : "border-line-strong/50 bg-white hover:border-wine",
                           )}
                         >
                           {formatTime(providerDateTime(date, slot.start))}
@@ -139,9 +142,9 @@ function SlotsSkeleton() {
         Loading times
       </p>
       <Skeleton className="mb-2 h-4 w-20" />
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+      <div className={SLOT_GRID_CLASSES}>
         {Array.from({ length: 8 }, (_, index) => (
-          <Skeleton key={index} className="h-11" />
+          <Skeleton key={index} className="h-10.5" />
         ))}
       </div>
     </div>

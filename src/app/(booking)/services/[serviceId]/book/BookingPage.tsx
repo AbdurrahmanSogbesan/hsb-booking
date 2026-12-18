@@ -24,6 +24,7 @@ export function BookingPage({ serviceId }: { serviceId: string }) {
           priceKobo: service.priceKobo,
           providerId: service.provider.id,
           providerName: service.provider.name,
+          imageUrl: service.imageUrls[0] ?? null,
         }}
       />
     );

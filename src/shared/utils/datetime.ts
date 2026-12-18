@@ -79,6 +79,11 @@ export function formatDay(date: Date) {
   return `${weekday}, ${day} ${month} ${year}`;
 }
 
+export function formatDayMonth(date: Date) {
+  const { weekday, day, month } = partsOf(dateParts, date);
+  return `${weekday}, ${day} ${month}`;
+}
+
 export function formatShortDay(date: Date) {
   const { weekday, day, month, year } = partsOf(shortDateParts, date);
   return `${weekday}, ${day} ${month} ${year}`;
@@ -94,8 +99,14 @@ export function formatTime(date: Date) {
   return `${hour}:${minute} ${dayPeriod}`;
 }
 
+// "10:00 – 10:30 AM", or "11:30 AM – 12:00 PM" when the range crosses noon.
 export function formatTimeRange(start: Date, end: Date) {
-  return `${formatTime(start)} – ${formatTime(end)} ${PROVIDER_TIME_ZONE_LABEL}`;
+  const startParts = partsOf(dateParts, start);
+  const endTime = formatTime(end);
+  if (startParts.dayPeriod !== partsOf(dateParts, end).dayPeriod) {
+    return `${formatTime(start)} – ${endTime}`;
+  }
+  return `${startParts.hour}:${startParts.minute} – ${endTime}`;
 }
 
 export function formatDateTime(date: Date) {

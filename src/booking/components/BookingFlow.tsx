@@ -30,6 +30,7 @@ export type BookableService = {
   priceKobo: number;
   providerId: string;
   providerName: string;
+  imageUrl: string | null;
 };
 
 type View = "dateTime" | "details" | "unknown" | "confirmed";
@@ -70,7 +71,7 @@ function announcementFor(state: BookingState, isRetrying: boolean) {
   }
 }
 
-const headingClass = "text-title font-semibold sm:text-display";
+const headingClass = "text-title font-semibold sm:text-[1.75rem] sm:tracking-[-0.02em]";
 
 export function BookingFlow({ service }: { service: BookableService }) {
   // BookingFlow only mounts once the service has loaded in the browser, after hydration,
@@ -160,7 +161,7 @@ export function BookingFlow({ service }: { service: BookableService }) {
               date={state.step === "details" ? state.date : state.attempt.date}
               slot={state.step === "details" ? state.slot : state.attempt.slot}
               action={{
-                label: "Change date & time",
+                label: "Change date or time",
                 variant: "secondary",
                 onClick: () => dispatch({ type: "CHANGE_DATE_TIME" }),
                 disabled: state.step === "submitting",
@@ -289,6 +290,7 @@ function DateTimeStep({ service, state, headingRef, dispatch }: DateTimeStepProp
           label: "Continue",
           onClick: () => dispatch({ type: "CONTINUE" }),
           disabled: state.slot === null,
+          disabledHint: "Choose a time to continue.",
         }}
         className="lg:self-start"
       />
