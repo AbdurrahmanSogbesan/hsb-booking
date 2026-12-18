@@ -1,5 +1,3 @@
-"use client";
-
 import type { CatalogQuery } from "../searchParams";
 import type { Category } from "../services/catalog";
 import { CategoryChips } from "./CategoryChips";
