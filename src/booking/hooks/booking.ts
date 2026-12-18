@@ -59,6 +59,8 @@ export function useNextAvailableDate(providerId: string, serviceId: string) {
 
       return null;
     },
+    // Each month request already retries, so retrying the search would multiply them.
+    retry: false,
   });
 }
 
