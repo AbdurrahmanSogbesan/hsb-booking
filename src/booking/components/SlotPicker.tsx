@@ -10,6 +10,7 @@ import {
   PROVIDER_TIME_ZONE_LABEL,
   providerDateTime,
 } from "@/shared/utils/datetime";
+import { isRetryingAfterError } from "@/shared/utils/queryClient";
 import { cn } from "@/shared/utils/utils";
 import { withoutTakenSlots } from "../bookingFlow";
 import { useSlots } from "../hooks/booking";
@@ -42,6 +43,7 @@ export function SlotPicker({
   onSelectSlot,
 }: SlotPickerProps) {
   const slots = useSlots(providerId, serviceId, date);
+  const isRetryingSlots = isRetryingAfterError(slots);
 
   if (!date) {
     return (
@@ -72,15 +74,15 @@ export function SlotPicker({
         </p>
       )}
 
-      {slots.isPending ? (
-        <SlotsSkeleton />
-      ) : slots.isError ? (
+      {slots.isError || isRetryingSlots ? (
         <ErrorState
           layout="inline"
           title="Times didn't load."
           onRetry={() => slots.refetch()}
-          isRetrying={slots.isFetching}
+          isRetrying={isRetryingSlots}
         />
+      ) : slots.isPending ? (
+        <SlotsSkeleton />
       ) : openSlots.length === 0 ? (
         <p className="rounded-control bg-blush p-4 text-sm">
           No times left on this day, pick another date.

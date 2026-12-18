@@ -10,6 +10,7 @@ import { ErrorState } from "@/shared/components/ErrorState";
 import { Skeleton } from "@/shared/components/Skeleton";
 import { Spinner } from "@/shared/components/Spinner";
 import { PROVIDER_TIME_ZONE, providerDateTime, toDateKey } from "@/shared/utils/datetime";
+import { isRetryingAfterError } from "@/shared/utils/queryClient";
 import { NEXT_AVAILABLE_MONTHS_AHEAD, useCalendar, useNextAvailableDate } from "../hooks/booking";
 import type { CalendarDayStatus } from "../services/booking";
 
@@ -95,20 +96,22 @@ export function AvailabilityCalendar({
   // The current month shows as soon as it loads. If it has nothing open, the calendar moves to
   // the month the search finds, unless the customer has already changed month.
   const isFindingOpeningMonth = !selectedDate && !shownMonth && nextAvailable.isPending;
+  const isRetryingNextAvailable = isRetryingAfterError(nextAvailable);
+  const isRetryingCalendar = isRetryingAfterError(calendar);
 
   if (!selectedDate) {
-    if (isFindingOpeningMonth && calendar.isPending) return <AvailabilityCalendarSkeleton />;
-
-    if (nextAvailable.isError) {
+    if (nextAvailable.isError || isRetryingNextAvailable) {
       return (
         <ErrorState
           layout="inline"
           title="Available dates didn't load."
           onRetry={() => nextAvailable.refetch()}
-          isRetrying={nextAvailable.isFetching}
+          isRetrying={isRetryingNextAvailable}
         />
       );
     }
+
+    if (isFindingOpeningMonth && calendar.isPending) return <AvailabilityCalendarSkeleton />;
 
     if (nextAvailable.data === null) {
       return (
@@ -163,13 +166,13 @@ export function AvailabilityCalendar({
         />
       </div>
 
-      {calendar.isPending && <Spinner label="Loading availability" />}
-      {calendar.isError && (
+      {calendar.isPending && !isRetryingCalendar && <Spinner label="Loading availability" />}
+      {(calendar.isError || isRetryingCalendar) && (
         <ErrorState
           layout="inline"
           title="Available dates didn't load."
           onRetry={() => calendar.refetch()}
-          isRetrying={calendar.isFetching}
+          isRetrying={isRetryingCalendar}
         />
       )}
       {calendar.isSuccess && !hasOpenDays && (

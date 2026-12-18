@@ -2,6 +2,7 @@
 
 import { ErrorState } from "@/shared/components/ErrorState";
 import { Skeleton } from "@/shared/components/Skeleton";
+import { isRetryingAfterError } from "@/shared/utils/queryClient";
 import { useProvider } from "../hooks/catalog";
 
 type ProviderCardProps = {
@@ -10,7 +11,9 @@ type ProviderCardProps = {
 };
 
 export function ProviderCard({ providerId, name }: ProviderCardProps) {
-  const { data: provider, isError, isFetching, refetch } = useProvider(providerId);
+  const providerQuery = useProvider(providerId);
+  const { data: provider, isError, refetch } = providerQuery;
+  const isRetrying = isRetryingAfterError(providerQuery);
 
   return (
     <div className="rounded-card border border-line bg-white p-5">
@@ -40,12 +43,12 @@ export function ProviderCard({ providerId, name }: ProviderCardProps) {
             </ul>
           </div>
         )
-      ) : isError ? (
+      ) : isError || isRetrying ? (
         <ErrorState
           layout="inline"
           title="Provider details didn't load."
           onRetry={() => refetch()}
-          isRetrying={isFetching}
+          isRetrying={isRetrying}
           className="mt-5"
         />
       ) : (

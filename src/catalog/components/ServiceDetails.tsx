@@ -7,16 +7,19 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { ErrorState } from "@/shared/components/ErrorState";
 import { Skeleton } from "@/shared/components/Skeleton";
 import { ApiError } from "@/shared/utils/apiClient";
+import { isRetryingAfterError } from "@/shared/utils/queryClient";
 import { cn, formatPrice } from "@/shared/utils/utils";
 import { useService } from "../hooks/catalog";
 import { ProviderCard, ProviderCardSkeleton } from "./ProviderCard";
 import { ServiceGallery } from "./ServiceGallery";
 
 export function ServiceDetails({ serviceId }: { serviceId: string }) {
-  const { data: service, error, isFetching, refetch } = useService(serviceId);
+  const serviceQuery = useService(serviceId);
+  const { data: service, error, refetch } = serviceQuery;
+  const isRetrying = isRetryingAfterError(serviceQuery);
 
   if (!service) {
-    if (!error) return <ServiceDetailsSkeleton />;
+    if (!error && !isRetrying) return <ServiceDetailsSkeleton />;
 
     // notFound() only works on the server, so an API 404 renders the same UI here.
     if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
@@ -33,7 +36,7 @@ export function ServiceDetails({ serviceId }: { serviceId: string }) {
         title="We couldn't load this service"
         description="This is usually brief. Try again in a moment."
         onRetry={() => refetch()}
-        isRetrying={isFetching}
+        isRetrying={isRetrying}
       />
     );
   }

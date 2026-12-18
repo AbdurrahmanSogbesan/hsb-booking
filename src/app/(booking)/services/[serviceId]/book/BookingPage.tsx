@@ -7,10 +7,13 @@ import { ServiceNotFound, useService } from "@/catalog";
 import { ErrorState } from "@/shared/components/ErrorState";
 import { Skeleton } from "@/shared/components/Skeleton";
 import { ApiError } from "@/shared/utils/apiClient";
+import { isRetryingAfterError } from "@/shared/utils/queryClient";
 
 // The app layer joins the two modules: catalog loads the service, booking books it.
 export function BookingPage({ serviceId }: { serviceId: string }) {
-  const { data: service, error, isFetching, refetch } = useService(serviceId);
+  const serviceQuery = useService(serviceId);
+  const { data: service, error, refetch } = serviceQuery;
+  const isRetrying = isRetryingAfterError(serviceQuery);
 
   if (service) {
     return (
@@ -26,7 +29,7 @@ export function BookingPage({ serviceId }: { serviceId: string }) {
     );
   }
 
-  if (!error) return <BookingFlowSkeleton />;
+  if (!error && !isRetrying) return <BookingFlowSkeleton />;
 
   return (
     <div className="mx-auto w-full max-w-page px-4 py-8 sm:px-6 sm:py-12">
@@ -40,7 +43,7 @@ export function BookingPage({ serviceId }: { serviceId: string }) {
           title="We couldn't load booking"
           description="This is usually brief. Try again in a moment."
           onRetry={() => refetch()}
-          isRetrying={isFetching}
+          isRetrying={isRetrying}
         />
       )}
     </div>

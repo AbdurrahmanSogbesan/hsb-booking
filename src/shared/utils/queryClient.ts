@@ -1,4 +1,4 @@
-import { environmentManager, QueryClient } from "@tanstack/react-query";
+import { environmentManager, QueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { ApiError } from "./apiClient";
 
 const MAX_QUERY_RETRIES = 2;
@@ -23,6 +23,14 @@ function makeQueryClient() {
       },
     },
   });
+}
+
+// Retrying a query that has no data resets it to pending and clears the error, so the
+// error state would vanish mid-retry. A past error plus a running fetch means a retry.
+export function isRetryingAfterError(
+  query: Pick<UseQueryResult, "data" | "errorUpdateCount" | "fetchStatus">,
+) {
+  return query.data === undefined && query.errorUpdateCount > 0 && query.fetchStatus === "fetching";
 }
 
 let browserQueryClient: QueryClient | undefined;

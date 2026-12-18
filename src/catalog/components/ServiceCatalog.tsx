@@ -8,6 +8,7 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { ErrorState } from "@/shared/components/ErrorState";
 import { Skeleton } from "@/shared/components/Skeleton";
 import { Spinner } from "@/shared/components/Spinner";
+import { isRetryingAfterError } from "@/shared/utils/queryClient";
 import { cn } from "@/shared/utils/utils";
 import { useCategories, useServices } from "../hooks/catalog";
 import {
@@ -82,10 +83,12 @@ function CatalogResults({
   enabled,
   categoriesFailed,
 }: CatalogResultsProps) {
-  const { data, isError, isFetching, isPlaceholderData, refetch } = useServices(request, enabled);
+  const servicesQuery = useServices(request, enabled);
+  const { data, isError, isPlaceholderData, refetch } = servicesQuery;
+  const isRetrying = isRetryingAfterError(servicesQuery);
 
   if (!data) {
-    if (!isError) return <ResultsSkeleton />;
+    if (!isError && !isRetrying) return <ResultsSkeleton />;
     return (
       <>
         {hasActiveFilters(query) && (
@@ -97,7 +100,7 @@ function CatalogResults({
           title="We couldn't load services"
           description="This is usually brief. Try again in a moment."
           onRetry={() => refetch()}
-          isRetrying={isFetching}
+          isRetrying={isRetrying}
         />
       </>
     );

@@ -23,6 +23,13 @@ export function ErrorState({
   layout = "block",
   className,
 }: ErrorStateProps) {
+  // aria-disabled rather than disabled, so keyboard focus stays on Try again through a retry.
+  const retryProps = {
+    onClick: isRetrying ? undefined : onRetry,
+    "aria-disabled": isRetrying || undefined,
+    "aria-busy": isRetrying || undefined,
+  };
+
   if (layout === "inline") {
     return (
       <div
@@ -37,10 +44,8 @@ export function ErrorState({
         {onRetry && (
           <button
             type="button"
-            onClick={onRetry}
-            disabled={isRetrying}
-            aria-busy={isRetrying || undefined}
-            className="-my-1.5 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control font-medium text-wine hover:underline disabled:cursor-not-allowed disabled:no-underline"
+            {...retryProps}
+            className="-my-1.5 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control font-medium text-wine hover:underline aria-disabled:no-underline"
           >
             {isRetrying && <Spinner />}
             {retryLabel}
@@ -59,8 +64,8 @@ export function ErrorState({
         description={description}
         action={
           onRetry && (
-            <Button pressable onClick={onRetry} isLoading={isRetrying}>
-              {!isRetrying && <RotateCcw aria-hidden className="size-4" />}
+            <Button pressable {...retryProps}>
+              {isRetrying ? <Spinner /> : <RotateCcw aria-hidden className="size-4" />}
               {retryLabel}
             </Button>
           )
