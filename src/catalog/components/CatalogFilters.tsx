@@ -74,13 +74,16 @@ export function CatalogFilters({ categories, query }: CatalogFiltersProps) {
             </div>
           }
         >
-          <FiltersForm
-            id={sheetFormId}
-            layout="sheet"
-            categories={categories}
-            query={query}
-            onValidSubmit={() => setIsSheetOpen(false)}
-          />
+          {/* Mounted only while open, so closing without Apply discards the changes. */}
+          {isSheetOpen && (
+            <FiltersForm
+              id={sheetFormId}
+              layout="sheet"
+              categories={categories}
+              query={query}
+              onValidSubmit={() => setIsSheetOpen(false)}
+            />
+          )}
         </Dialog>
       </div>
 
