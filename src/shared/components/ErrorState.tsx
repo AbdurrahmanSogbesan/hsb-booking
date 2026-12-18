@@ -1,6 +1,8 @@
-import { CircleAlert, RotateCcw } from "lucide-react";
+import { CircleAlert, CloudOff, RotateCcw } from "lucide-react";
 import { cn } from "../utils/utils";
 import { Button } from "./Button";
+import { EmptyState } from "./EmptyState";
+import { Spinner } from "./Spinner";
 
 type ErrorStateProps = {
   title: string;
@@ -21,43 +23,49 @@ export function ErrorState({
   layout = "block",
   className,
 }: ErrorStateProps) {
-  const retryButton = onRetry && (
-    <Button variant="secondary" onClick={onRetry} isLoading={isRetrying}>
-      {!isRetrying && <RotateCcw aria-hidden className="size-4" />}
-      {retryLabel}
-    </Button>
-  );
-
   if (layout === "inline") {
     return (
       <div
         role="alert"
         className={cn(
-          "flex flex-col gap-3 rounded-control bg-danger-soft p-4 sm:flex-row sm:items-center",
+          "flex items-center gap-2.5 rounded-control bg-neutral-soft px-3.5 py-3 text-sm",
           className,
         )}
       >
-        <CircleAlert aria-hidden className="size-5 shrink-0 text-danger" />
-        <div className="flex-1 text-sm">
-          <p className="font-semibold">{title}</p>
-          {description && <p className="mt-0.5 text-ink-muted">{description}</p>}
-        </div>
-        {retryButton}
+        <CircleAlert aria-hidden className="size-4 shrink-0 text-ink-muted" />
+        <p className="flex-1 text-ink-muted">{title}</p>
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            disabled={isRetrying}
+            aria-busy={isRetrying || undefined}
+            className="-my-1.5 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control font-medium text-wine hover:underline disabled:cursor-not-allowed disabled:no-underline"
+          >
+            {isRetrying && <Spinner />}
+            {retryLabel}
+          </button>
+        )}
       </div>
     );
   }
 
   return (
-    <div
-      role="alert"
-      className={cn("flex flex-col items-center rounded-card px-6 py-12 text-center", className)}
-    >
-      <div aria-hidden className="mb-4 grid size-12 place-items-center rounded-full bg-danger-soft text-danger">
-        <CircleAlert className="size-6" />
-      </div>
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {description && <p className="mt-1 max-w-sm text-sm text-ink-muted">{description}</p>}
-      {retryButton && <div className="mt-5">{retryButton}</div>}
+    <div role="alert" className={className}>
+      <EmptyState
+        tone="neutral"
+        icon={<CloudOff className="size-6" />}
+        title={title}
+        description={description}
+        action={
+          onRetry && (
+            <Button pressable onClick={onRetry} isLoading={isRetrying}>
+              {!isRetrying && <RotateCcw aria-hidden className="size-4" />}
+              {retryLabel}
+            </Button>
+          )
+        }
+      />
     </div>
   );
 }
