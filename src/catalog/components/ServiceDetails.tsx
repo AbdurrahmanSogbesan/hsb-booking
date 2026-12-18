@@ -22,7 +22,6 @@ export function ServiceDetails({ serviceId }: { serviceId: string }) {
     if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
       return (
         <>
-          <title>Service not found | HSB Booking</title>
           <meta name="robots" content="noindex" />
           <ServiceNotFound />
         </>
@@ -84,17 +83,20 @@ export function ServiceDetails({ serviceId }: { serviceId: string }) {
 
 export function ServiceNotFound() {
   return (
-    <EmptyState
-      icon={<SearchX className="size-6" />}
-      headingLevel="h1"
-      title="We couldn't find that service"
-      description="It may have been removed, or the link may be wrong."
-      action={
-        <Link href="/" className={buttonStyles({ variant: "secondary" })}>
-          Browse services
-        </Link>
-      }
-    />
+    <>
+      <title>Service not found | HSB Booking</title>
+      <EmptyState
+        icon={<SearchX className="size-6" />}
+        headingLevel="h1"
+        title="We couldn't find that service"
+        description="It may have been removed, or the link may be wrong."
+        action={
+          <Link href="/" className={buttonStyles({ variant: "secondary" })}>
+            Browse services
+          </Link>
+        }
+      />
+    </>
   );
 }
 
