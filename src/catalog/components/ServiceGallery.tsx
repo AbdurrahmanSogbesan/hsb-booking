@@ -65,7 +65,7 @@ export function ServiceGallery({ name, imageUrls }: ServiceGalleryProps) {
                 type="button"
                 onClick={(event) => openViewer(index, event)}
                 aria-label={`View photo ${index + 1} of ${count}`}
-                className="relative h-full w-full flex-none snap-center snap-always"
+                className="relative h-full w-full flex-none snap-center snap-always isolate focus-visible:-outline-offset-4"
               >
                 <Image
                   src={url}
@@ -73,7 +73,7 @@ export function ServiceGallery({ name, imageUrls }: ServiceGalleryProps) {
                   fill
                   preload={index === 0}
                   sizes={mainSizes}
-                  className="object-cover"
+                  className="-z-10 object-cover"
                 />
               </button>
             ))}
@@ -157,12 +157,12 @@ function PhotoTile({ url, index, count, sizes, preload = false, onOpen }: PhotoT
       onClick={(event) => onOpen(index, event)}
       aria-label={`View photo ${index + 1} of ${count}`}
       className={cn(
-        "pressable pressable-subtle relative block size-full min-h-0 overflow-hidden bg-blush",
+        "pressable pressable-subtle relative block size-full min-h-0 overflow-hidden bg-blush isolate focus-visible:-outline-offset-4",
         "after:absolute after:inset-0 after:bg-ink after:opacity-0 after:transition-opacity after:duration-150 after:ease-[ease]",
         "[@media(hover:hover)_and_(pointer:fine)]:cursor-zoom-in [@media(hover:hover)_and_(pointer:fine)]:hover:after:opacity-8",
       )}
     >
-      <Image src={url} alt="" fill preload={preload} sizes={sizes} className="object-cover" />
+      <Image src={url} alt="" fill preload={preload} sizes={sizes} className="-z-10 object-cover" />
     </button>
   );
 }
