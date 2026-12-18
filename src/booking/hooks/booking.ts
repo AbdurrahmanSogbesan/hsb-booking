@@ -9,6 +9,10 @@ const MAX_BOOKING_RETRIES = 2;
 // Bookings open about 30 days ahead, so months beyond this come back closed.
 export const NEXT_AVAILABLE_MONTHS_AHEAD = 2;
 
+// A day's status changes rarely and every booking attempt invalidates it, so a month the
+// next-available search just loaded isn't fetched again when the calendar opens on it.
+const CALENDAR_STALE_TIME_MS = 30_000;
+
 const availabilityKey = (providerId: string, serviceId: string) =>
   ["booking", providerId, serviceId] as const;
 
@@ -25,6 +29,7 @@ export function useCalendar(providerId: string, serviceId: string, month: number
   return useQuery({
     queryKey: bookingKeys.calendar(providerId, serviceId, month, year),
     queryFn: () => getCalendar(providerId, { month, year, serviceId }),
+    staleTime: CALENDAR_STALE_TIME_MS,
   });
 }
 
@@ -52,6 +57,7 @@ export function useNextAvailableDate(providerId: string, serviceId: string) {
         const calendar = await queryClient.fetchQuery({
           queryKey: bookingKeys.calendar(providerId, serviceId, month, year),
           queryFn: () => getCalendar(providerId, { month, year, serviceId }),
+          staleTime: CALENDAR_STALE_TIME_MS,
         });
         const day = calendar.find(({ status }) => status === "available");
         if (day) return day.date;
