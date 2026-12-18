@@ -28,7 +28,7 @@ export function NextAvailableDate({ providerId, serviceId, layout }: NextAvailab
   if (layout === "fact") {
     const Icon = isNoneFound ? CalendarX : CalendarCheck;
     return (
-      <li className="flex items-center gap-3">
+      <div className="flex items-center gap-3">
         <Icon aria-hidden className="size-5 shrink-0 text-wine" />
         {isNoneFound ? (
           NONE_FOUND
@@ -38,7 +38,7 @@ export function NextAvailableDate({ providerId, serviceId, layout }: NextAvailab
             {date}
           </div>
         )}
-      </li>
+      </div>
     );
   }
 
