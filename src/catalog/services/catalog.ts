@@ -1,6 +1,4 @@
-import { cacheLife } from "next/cache";
-import { cache } from "react";
-import { ApiError, apiGet, apiPost, retryTransient } from "@/shared/utils/apiClient";
+import { apiGet, apiPost } from "@/shared/utils/apiClient";
 
 const CATEGORIES_PER_PAGE = 100;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -30,6 +28,11 @@ export type Pagination = {
   totalPages: number;
 };
 
+export type ServicesPage = {
+  services: ServiceSummary[];
+  pagination: Pagination;
+};
+
 export type ListServicesRequest = {
   filters: {
     categoryIds?: string[];
@@ -45,9 +48,10 @@ type ApiList<T> = {
 
 type ApiServiceSummary = Omit<ServiceSummary, "priceKobo"> & { price: number };
 
-export async function listServices(request: ListServicesRequest) {
-  const { data, pagination } = await retryTransient(() =>
-    apiPost<ApiList<ApiServiceSummary>>("/services/list", request),
+export async function listServices(request: ListServicesRequest): Promise<ServicesPage> {
+  const { data, pagination } = await apiPost<ApiList<ApiServiceSummary>>(
+    "/services/list",
+    request,
   );
 
   return {
@@ -64,30 +68,21 @@ export async function listServices(request: ListServicesRequest) {
   };
 }
 
-export const getService = cache(async (id: string): Promise<Service | null> => {
-  if (!UUID_PATTERN.test(id)) return null;
+// Checked on the server before rendering, so a malformed id never reaches the API.
+export function isServiceId(id: string) {
+  return UUID_PATTERN.test(id);
+}
 
-  try {
-    const { price, ...service } = await retryTransient(() =>
-      apiGet<Omit<Service, "priceKobo"> & { price: number }>(`/services/${id}`),
-    );
-    return { ...service, priceKobo: price };
-  } catch (error) {
-    if (error instanceof ApiError && (error.status === 404 || error.status === 400)) return null;
-    throw error;
-  }
-});
-
-// Categories are reference data, not booking data, so caching them keeps the
-// filters instant on every filter change instead of refetching each time.
-export async function listCategories() {
-  "use cache";
-  cacheLife("hours");
-
-  const { data } = await retryTransient(() =>
-    apiPost<ApiList<Category>>("/service-categories/list", {
-      pagination: { page: 1, perPage: CATEGORIES_PER_PAGE },
-    }),
+export async function getService(id: string): Promise<Service> {
+  const { price, ...service } = await apiGet<Omit<Service, "priceKobo"> & { price: number }>(
+    `/services/${id}`,
   );
+  return { ...service, priceKobo: price };
+}
+
+export async function listCategories() {
+  const { data } = await apiPost<ApiList<Category>>("/service-categories/list", {
+    pagination: { page: 1, perPage: CATEGORIES_PER_PAGE },
+  });
   return data;
 }

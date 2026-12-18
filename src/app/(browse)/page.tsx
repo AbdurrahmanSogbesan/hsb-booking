@@ -12,12 +12,12 @@ function CatalogIntro() {
   );
 }
 
-export default function HomePage({ searchParams }: PageProps<"/">) {
+export default function HomePage() {
   return (
     <div className="mx-auto w-full max-w-page px-4 py-8 sm:px-6 sm:py-12">
       <CatalogIntro />
       <Suspense fallback={<ServiceCatalogSkeleton />}>
-        <ServiceCatalog searchParams={searchParams} />
+        <ServiceCatalog />
       </Suspense>
     </div>
   );

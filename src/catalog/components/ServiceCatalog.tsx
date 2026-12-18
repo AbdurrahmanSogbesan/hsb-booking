@@ -1,18 +1,23 @@
+"use client";
+
 import { Info, SearchX } from "lucide-react";
 import Link from "next/link";
-import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { buttonStyles } from "@/shared/components/Button";
 import { EmptyState } from "@/shared/components/EmptyState";
+import { ErrorState } from "@/shared/components/ErrorState";
 import { Skeleton } from "@/shared/components/Skeleton";
+import { Spinner } from "@/shared/components/Spinner";
+import { cn } from "@/shared/utils/utils";
+import { useCategories, useServices } from "../hooks/catalog";
 import {
   catalogHref,
   hasActiveFilters,
   parseCatalogSearchParams,
   toListServicesRequest,
   type CatalogQuery,
-  type RawSearchParams,
 } from "../searchParams";
-import { listCategories, listServices, type Category } from "../services/catalog";
+import type { ListServicesRequest, ServicesPage } from "../services/catalog";
 import { RememberCatalogHref } from "./CatalogBackLink";
 import { CatalogFilters } from "./CatalogFilters";
 import { Pagination } from "./Pagination";
@@ -20,66 +25,87 @@ import { ServiceCard } from "./ServiceCard";
 
 const PRELOADED_IMAGES = 4;
 
-type CategoriesPromise = Promise<Category[] | null>;
-
-async function loadCategories() {
-  try {
-    return await listCategories();
-  } catch {
-    return null;
-  }
-}
-
-export async function ServiceCatalog({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
-  const query = parseCatalogSearchParams(await searchParams);
-  const categoriesPromise = loadCategories();
+export function ServiceCatalog() {
+  const query = parseCatalogSearchParams(useSearchParams());
+  const categoriesQuery = useCategories();
+  const categories = categoriesQuery.data ?? null;
+  const needsCategories = query.categorySlugs.length > 0;
 
   return (
     <>
       <RememberCatalogHref href={catalogHref(query, query.page)} />
-      <Suspense fallback={<FiltersSkeleton />}>
-        <FiltersSection query={query} categoriesPromise={categoriesPromise} />
-      </Suspense>
-      <Suspense key={catalogHref(query, query.page)} fallback={<ResultsSkeleton />}>
-        <CatalogResults query={query} categoriesPromise={categoriesPromise} />
-      </Suspense>
+      {categoriesQuery.isPending ? (
+        <FiltersSkeleton />
+      ) : (
+        <CatalogFilters categories={categories} query={query} />
+      )}
+      <CatalogResults
+        query={query}
+        request={toListServicesRequest(query, categories)}
+        enabled={!needsCategories || !categoriesQuery.isPending}
+        categoriesFailed={needsCategories && categoriesQuery.isError}
+      />
     </>
   );
 }
 
-async function FiltersSection({
-  query,
-  categoriesPromise,
-}: {
-  query: CatalogQuery;
-  categoriesPromise: CategoriesPromise;
-}) {
-  return <CatalogFilters categories={await categoriesPromise} query={query} />;
-}
-
 function resultsLabel(total: number, filtered: boolean) {
-  const count = `${total} ${total === 1 ? "service" : "services"}`;
-  return filtered ? `${count} match your filters` : count;
+  if (!filtered) return `${total} ${total === 1 ? "service" : "services"}`;
+  return total === 1 ? "1 service matches your filters" : `${total} services match your filters`;
 }
 
-async function CatalogResults({
-  query,
-  categoriesPromise,
-}: {
+type CatalogResultsProps = {
   query: CatalogQuery;
-  categoriesPromise: CategoriesPromise;
-}) {
-  const needsCategories = query.categorySlugs.length > 0;
-  const categories = needsCategories ? await categoriesPromise : null;
-  const request = toListServicesRequest(query, categories);
-  const { services, pagination } = await listServices(request);
+  request: ListServicesRequest;
+  enabled: boolean;
+  categoriesFailed: boolean;
+};
+
+function CatalogResults({ query, request, enabled, categoriesFailed }: CatalogResultsProps) {
+  const { data, isError, isPlaceholderData, refetch } = useServices(request, enabled);
+
+  if (!data) {
+    if (!isError) return <ResultsSkeleton />;
+    return (
+      <ErrorState
+        title="Services didn't load"
+        description="The server is slow or had a problem. Try again in a moment."
+        onRetry={() => refetch()}
+      />
+    );
+  }
+
+  return (
+    <div
+      aria-busy={isPlaceholderData}
+      className={cn("transition-opacity", isPlaceholderData && "opacity-60")}
+    >
+      <ResultsContent
+        query={query}
+        request={request}
+        data={data}
+        categoriesFailed={categoriesFailed}
+        isUpdating={isPlaceholderData}
+      />
+    </div>
+  );
+}
+
+type ResultsContentProps = {
+  query: CatalogQuery;
+  request: ListServicesRequest;
+  data: ServicesPage;
+  categoriesFailed: boolean;
+  isUpdating: boolean;
+};
+
+function ResultsContent({ query, request, data, categoriesFailed, isUpdating }: ResultsContentProps) {
+  const { services, pagination } = data;
   const filtered = hasActiveFilters(query);
   const filtersApplied = request.filters.categoryIds !== undefined || request.filters.price !== undefined;
 
   const notices = [
-    needsCategories && categories === null
-      ? "Categories didn't load, so these results aren't filtered by category."
-      : null,
+    categoriesFailed ? "Categories didn't load, so these results aren't filtered by category." : null,
     query.priceError ? "The price range isn't valid, so these results aren't filtered by price." : null,
   ].filter((notice) => notice !== null);
 
@@ -130,7 +156,13 @@ async function CatalogResults({
           {notice}
         </p>
       ))}
-      <p className="mb-4 text-sm text-ink-muted">{resultsLabel(pagination.total, filtersApplied)}</p>
+      <div className="mb-4 flex h-5 items-center">
+        {isUpdating ? (
+          <Spinner label="Updating results" />
+        ) : (
+          <p className="text-sm text-ink-muted">{resultsLabel(pagination.total, filtersApplied)}</p>
+        )}
+      </div>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {services.map((service, index) => (
           <li key={service.id}>
@@ -138,7 +170,7 @@ async function CatalogResults({
           </li>
         ))}
       </ul>
-      <Pagination query={query} page={pagination.page} totalPages={pagination.totalPages} />
+      <Pagination query={query} page={query.page} totalPages={pagination.totalPages} />
     </section>
   );
 }

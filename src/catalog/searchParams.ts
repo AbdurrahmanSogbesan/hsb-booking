@@ -5,8 +5,6 @@ const SERVICES_PER_PAGE = 12;
 const MAX_PRICE_NAIRA = 5_000_000;
 const PRICE_PATTERN = /^\d+(\.\d{1,2})?$/;
 
-export type RawSearchParams = Record<string, string | string[] | undefined>;
-
 export type PriceField = "min" | "max";
 export type PriceError = { field: PriceField; message: string };
 
@@ -21,15 +19,6 @@ export type CatalogQuery = {
 };
 
 const PRICE_LABELS: Record<PriceField, string> = { min: "minimum", max: "maximum" };
-
-function toList(value: string | string[] | undefined) {
-  if (value === undefined) return [];
-  return Array.isArray(value) ? value : [value];
-}
-
-function first(value: string | string[] | undefined) {
-  return toList(value)[0] ?? "";
-}
 
 function parsePriceInput(field: PriceField, input: string) {
   const value = input.replaceAll(",", "").trim();
@@ -78,12 +67,12 @@ function parsePage(input: string) {
   return Number.isInteger(page) && page >= 1 ? page : 1;
 }
 
-export function parseCatalogSearchParams(raw: RawSearchParams): CatalogQuery {
+export function parseCatalogSearchParams(params: URLSearchParams): CatalogQuery {
   const categorySlugs = [
-    ...new Set(toList(raw.category).map((slug) => slug.trim()).filter(Boolean)),
+    ...new Set(params.getAll("category").map((slug) => slug.trim()).filter(Boolean)),
   ];
-  const min = first(raw.min).trim();
-  const max = first(raw.max).trim();
+  const min = (params.get("min") ?? "").trim();
+  const max = (params.get("max") ?? "").trim();
   const { minNaira, maxNaira, error } = validatePrice(min, max);
 
   return {
@@ -93,7 +82,7 @@ export function parseCatalogSearchParams(raw: RawSearchParams): CatalogQuery {
     minNaira,
     maxNaira,
     priceError: error,
-    page: parsePage(first(raw.page)),
+    page: parsePage(params.get("page") ?? ""),
   };
 }
 
