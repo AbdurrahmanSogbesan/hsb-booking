@@ -13,7 +13,10 @@ type CalendarEvent = {
 
 // Times are written in UTC, so calendar apps show them in the reader's own zone.
 function utcStamp(date: Date) {
-  return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  return date
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}/, "");
 }
 
 function escapeText(text: string) {

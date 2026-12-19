@@ -108,7 +108,9 @@ export function BookingConfirmation({
       <h1 ref={headingRef} tabIndex={-1} className="mt-4 text-title font-semibold sm:text-display">
         You&apos;re booked
       </h1>
-      <p className="mt-2 text-ink-muted">Your appointment with {service.providerName} is confirmed.</p>
+      <p className="mt-2 text-ink-muted">
+        Your appointment with {service.providerName} is confirmed.
+      </p>
 
       <div className="mt-7 w-full max-w-[32.5rem] overflow-hidden rounded-card border border-line bg-white text-left">
         <div className="flex items-center gap-3.5 border-b border-line p-4">

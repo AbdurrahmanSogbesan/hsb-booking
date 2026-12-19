@@ -36,9 +36,17 @@ function slotTimeRange(date: string, slot: Slot) {
   return formatTimeRange(providerDateTime(date, slot.start), providerDateTime(date, slot.end));
 }
 
-export function ServiceThumbnail({ imageUrl, className }: { imageUrl: string | null; className?: string }) {
+export function ServiceThumbnail({
+  imageUrl,
+  className,
+}: {
+  imageUrl: string | null;
+  className?: string;
+}) {
   return (
-    <span className={cn("relative block shrink-0 overflow-hidden rounded-control bg-blush", className)}>
+    <span
+      className={cn("relative block shrink-0 overflow-hidden rounded-control bg-blush", className)}
+    >
       {imageUrl && <Image src={imageUrl} alt="" fill sizes="56px" className="object-cover" />}
     </span>
   );
@@ -131,7 +139,9 @@ export function BookingSummary({
               </>
             ) : (
               <>
-                {shortDate && <p className="truncate text-sm font-semibold text-ink">{shortDate}</p>}
+                {shortDate && (
+                  <p className="truncate text-sm font-semibold text-ink">{shortDate}</p>
+                )}
                 <p>Choose a time</p>
               </>
             )}

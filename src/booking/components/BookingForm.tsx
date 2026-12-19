@@ -146,13 +146,7 @@ export function BookingForm({
       )}
 
       <div className="space-y-3">
-        <Button
-          type="submit"
-          size="lg"
-          fullWidth
-          pressable
-          isLoading={isSubmitting}
-        >
+        <Button type="submit" size="lg" fullWidth pressable isLoading={isSubmitting}>
           {isSubmitting ? "Booking…" : confirmLabel}
         </Button>
         {/* Announced by the flow's live region, so this line isn't one itself. */}

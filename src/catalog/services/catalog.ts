@@ -49,10 +49,7 @@ type ApiList<T> = {
 type ApiServiceSummary = Omit<ServiceSummary, "priceKobo"> & { price: number };
 
 export async function listServices(request: ListServicesRequest): Promise<ServicesPage> {
-  const { data, pagination } = await apiPost<ApiList<ApiServiceSummary>>(
-    "/services/list",
-    request,
-  );
+  const { data, pagination } = await apiPost<ApiList<ApiServiceSummary>>("/services/list", request);
 
   return {
     services: data.map(({ price, ...service }): ServiceSummary => ({

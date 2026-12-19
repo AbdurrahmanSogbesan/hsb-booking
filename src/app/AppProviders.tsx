@@ -5,7 +5,5 @@ import type { ReactNode } from "react";
 import { getQueryClient } from "@/shared/utils/queryClient";
 
 export default function AppProviders({ children }: { children: ReactNode }) {
-  return (
-    <QueryClientProvider client={getQueryClient()}>{children}</QueryClientProvider>
-  );
+  return <QueryClientProvider client={getQueryClient()}>{children}</QueryClientProvider>;
 }

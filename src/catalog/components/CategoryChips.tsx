@@ -33,7 +33,13 @@ const arrowClasses =
 const chipClasses =
   "pressable inline-flex h-9 items-center rounded-full border px-3.5 text-sm font-medium whitespace-nowrap";
 
-export function CategoryChips({ categories, query }: { categories: Category[]; query: CatalogQuery }) {
+export function CategoryChips({
+  categories,
+  query,
+}: {
+  categories: Category[];
+  query: CatalogQuery;
+}) {
   const queryKey = catalogHref(query, 1);
   const [syncedQueryKey, setSyncedQueryKey] = useState(queryKey);
   const [selectedSlugs, setSelectedSlugs] = useState(query.categorySlugs);
@@ -94,7 +100,9 @@ export function CategoryChips({ categories, query }: { categories: Category[]; q
             className={cn(
               chipClasses,
               "flex-none",
-              isAllSelected ? "border-wine bg-wine text-white" : "border-line-strong bg-white hover:bg-blush",
+              isAllSelected
+                ? "border-wine bg-wine text-white"
+                : "border-line-strong bg-white hover:bg-blush",
             )}
           >
             All

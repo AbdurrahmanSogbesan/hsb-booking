@@ -52,7 +52,8 @@ export function BookingPage({ serviceId }: { serviceId: string }) {
 }
 
 const topBarClass = "border-b border-line bg-white";
-const topBarInnerClass = "mx-auto flex h-14 w-full max-w-booking items-center justify-between px-4 sm:px-6";
+const topBarInnerClass =
+  "mx-auto flex h-14 w-full max-w-booking items-center justify-between px-4 sm:px-6";
 
 export function BookingTopBar({ serviceId }: { serviceId: string }) {
   const serviceHref = `/services/${serviceId}`;

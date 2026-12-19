@@ -107,7 +107,11 @@ export function ServiceDetails({ serviceId, renderNextAvailable }: ServiceDetail
             </li>
           </ul>
 
-          <section id="about-provider" aria-labelledby="provider-heading" className="mt-7 scroll-mt-20">
+          <section
+            id="about-provider"
+            aria-labelledby="provider-heading"
+            className="mt-7 scroll-mt-20"
+          >
             <h2 id="provider-heading" className={SECTION_HEADING_CLASSES}>
               About the provider
             </h2>
@@ -148,7 +152,9 @@ export function ServiceDetails({ serviceId, renderNextAvailable }: ServiceDetail
           >
             Book appointment
           </Link>
-          <p className="mt-3 text-center text-xs text-ink-muted">You choose a time on the next step.</p>
+          <p className="mt-3 text-center text-xs text-ink-muted">
+            You choose a time on the next step.
+          </p>
         </aside>
       </div>
 
@@ -167,8 +173,7 @@ export function ServiceDetails({ serviceId, renderNextAvailable }: ServiceDetail
 
 const TITLE_CLASSES =
   "text-[1.625rem] leading-[1.12] font-semibold tracking-[-0.02em] text-balance lg:text-display";
-const FACTS_CLASSES =
-  "mt-6 grid gap-3.5 border-y border-line py-4.5 text-[0.9375rem] leading-6";
+const FACTS_CLASSES = "mt-6 grid gap-3.5 border-y border-line py-4.5 text-[0.9375rem] leading-6";
 const SECTION_HEADING_CLASSES = "text-lg font-semibold tracking-[-0.01em]";
 const CARD_CLASSES =
   "sticky top-22 hidden rounded-card border border-line bg-white p-5.5 shadow-[0_1px_2px_rgb(31_26_29/0.04),0_8px_24px_rgb(31_26_29/0.05)] lg:block";

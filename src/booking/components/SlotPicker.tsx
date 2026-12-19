@@ -100,7 +100,10 @@ export function SlotPicker({
 
             return (
               <div key={label} role="group" aria-labelledby={`slots-${label}`}>
-                <h3 id={`slots-${label}`} className="mb-2 text-[0.8125rem] font-medium text-ink-muted">
+                <h3
+                  id={`slots-${label}`}
+                  className="mb-2 text-[0.8125rem] font-medium text-ink-muted"
+                >
                   {label}
                 </h3>
                 <ul className={SLOT_GRID_CLASSES}>

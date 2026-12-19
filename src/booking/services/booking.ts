@@ -44,10 +44,7 @@ export type CreateBookingRequest = {
 
 export type BookingConflict = "slotTaken" | "keyReused";
 
-export async function getCalendar(
-  providerId: string,
-  { month, year, serviceId }: CalendarRequest,
-) {
+export async function getCalendar(providerId: string, { month, year, serviceId }: CalendarRequest) {
   const { calendar } = await apiPost<{ calendar: CalendarDay[] }>(
     `/providers/${providerId}/availability-calendar`,
     { month, year, items: [{ serviceId, quantity: 1 }] },
@@ -56,10 +53,10 @@ export async function getCalendar(
 }
 
 export async function getSlots(providerId: string, { date, serviceId }: SlotsRequest) {
-  const { slots } = await apiPost<{ slots: Slot[] }>(
-    `/providers/${providerId}/available-slots`,
-    { date, items: [{ serviceId, quantity: 1 }] },
-  );
+  const { slots } = await apiPost<{ slots: Slot[] }>(`/providers/${providerId}/available-slots`, {
+    date,
+    items: [{ serviceId, quantity: 1 }],
+  });
   return slots;
 }
 

@@ -43,8 +43,7 @@ function isFieldErrors(value: unknown): value is FieldErrors {
     typeof value === "object" &&
     value !== null &&
     Object.values(value).every(
-      (messages) =>
-        Array.isArray(messages) && messages.every((m) => typeof m === "string"),
+      (messages) => Array.isArray(messages) && messages.every((m) => typeof m === "string"),
     )
   );
 }
@@ -86,9 +85,7 @@ const apiClient = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
-apiClient.interceptors.response.use(undefined, (error) =>
-  Promise.reject(toApiError(error)),
-);
+apiClient.interceptors.response.use(undefined, (error) => Promise.reject(toApiError(error)));
 
 export async function apiGet<T>(url: string) {
   const response = await apiClient.get<T>(url);

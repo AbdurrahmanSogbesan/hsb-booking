@@ -142,11 +142,16 @@ function ResultsContent({
 }: ResultsContentProps) {
   const { services, pagination } = data;
   const filtered = hasActiveFilters(query);
-  const filtersApplied = request.filters.categoryIds !== undefined || request.filters.price !== undefined;
+  const filtersApplied =
+    request.filters.categoryIds !== undefined || request.filters.price !== undefined;
 
   const notices = [
-    categoriesFailed ? "Categories didn't load, so these results aren't filtered by category." : null,
-    query.priceError ? "The price range isn't valid, so these results aren't filtered by price." : null,
+    categoriesFailed
+      ? "Categories didn't load, so these results aren't filtered by category."
+      : null,
+    query.priceError
+      ? "The price range isn't valid, so these results aren't filtered by price."
+      : null,
   ].filter((notice) => notice !== null);
 
   if (services.length === 0 && pagination.total > 0) {
@@ -223,7 +228,13 @@ function ResultsContent({
   );
 }
 
-function RemovableFilters({ query, categories }: { query: CatalogQuery; categories: Category[] | null }) {
+function RemovableFilters({
+  query,
+  categories,
+}: {
+  query: CatalogQuery;
+  categories: Category[] | null;
+}) {
   const nameBySlug = new Map(categories?.map((category) => [category.slug, category.name]));
   const filters = query.categorySlugs.map((slug) => ({
     label: nameBySlug.get(slug) ?? slug,
@@ -233,7 +244,10 @@ function RemovableFilters({ query, categories }: { query: CatalogQuery; categori
     ),
   }));
   if (query.min || query.max) {
-    filters.push({ label: priceLabel(query), href: catalogHref({ ...query, min: "", max: "" }, 1) });
+    filters.push({
+      label: priceLabel(query),
+      href: catalogHref({ ...query, min: "", max: "" }, 1),
+    });
   }
 
   return (

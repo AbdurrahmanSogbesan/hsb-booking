@@ -69,7 +69,12 @@ function parsePage(input: string) {
 
 export function parseCatalogSearchParams(params: URLSearchParams): CatalogQuery {
   const categorySlugs = [
-    ...new Set(params.getAll("category").map((slug) => slug.trim()).filter(Boolean)),
+    ...new Set(
+      params
+        .getAll("category")
+        .map((slug) => slug.trim())
+        .filter(Boolean),
+    ),
   ];
   const min = (params.get("min") ?? "").trim();
   const max = (params.get("max") ?? "").trim();

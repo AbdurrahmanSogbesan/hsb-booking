@@ -98,7 +98,8 @@ export function BookingFlow({ service }: { service: BookableService }) {
   const shownView = useRef(view);
 
   const dropStaleConfirmation = useEffectEvent(() => {
-    if (state.step === "confirmed" && !loadConfirmation(service.id)) dispatch({ type: "START_OVER" });
+    if (state.step === "confirmed" && !loadConfirmation(service.id))
+      dispatch({ type: "START_OVER" });
   });
 
   // Next keeps this page's state while it's hidden and re-runs Effects when it's shown again.
@@ -217,7 +218,10 @@ export function BookingFlow({ service }: { service: BookableService }) {
 
         {view === "unknown" && (state.step === "uncertain" || state.step === "submitting") && (
           <div className="mx-auto max-w-lg text-center">
-            <div aria-hidden className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-warning-soft text-warning">
+            <div
+              aria-hidden
+              className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-warning-soft text-warning"
+            >
               <CircleHelp className="size-7" />
             </div>
             <h1 ref={headingRef} tabIndex={-1} className={headingClass}>
@@ -357,7 +361,9 @@ function ProgressSteps({ current }: { current: number }) {
               >
                 {isDone ? <Check aria-hidden className="size-4" /> : index + 1}
               </span>
-              <span className={cn("whitespace-nowrap", isCurrent ? "font-semibold" : "text-ink-muted")}>
+              <span
+                className={cn("whitespace-nowrap", isCurrent ? "font-semibold" : "text-ink-muted")}
+              >
                 {label}
                 {isDone && <span className="sr-only"> (done)</span>}
               </span>

@@ -4,11 +4,7 @@ import { ApiError } from "./apiClient";
 const MAX_QUERY_RETRIES = 2;
 
 function shouldRetryQuery(failureCount: number, error: unknown) {
-  return (
-    failureCount < MAX_QUERY_RETRIES &&
-    error instanceof ApiError &&
-    error.isRetryable
-  );
+  return failureCount < MAX_QUERY_RETRIES && error instanceof ApiError && error.isRetryable;
 }
 
 function makeQueryClient() {

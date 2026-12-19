@@ -23,8 +23,7 @@ export type Confirmation = {
 };
 
 export type BookingRejection =
-  | { reason: "keyReused" }
-  | { reason: "invalid"; message: string; fieldErrors?: FieldErrors };
+  { reason: "keyReused" } | { reason: "invalid"; message: string; fieldErrors?: FieldErrors };
 
 type TakenSlots = Record<string, string[]>;
 
@@ -86,7 +85,8 @@ export function createBookingState(
   // A saved attempt means the page was left before its outcome was known, so it resumes
   // as unknown and can only be retried with the same key.
   if (savedAttempt) return { ...shared, step: "uncertain", attempt: savedAttempt };
-  if (savedConfirmation) return { ...shared, step: "confirmed", ...savedConfirmation, restored: true };
+  if (savedConfirmation)
+    return { ...shared, step: "confirmed", ...savedConfirmation, restored: true };
   return { ...shared, step: "dateTime", date: null, slot: null, slotTaken: false, attempt: null };
 }
 
@@ -169,7 +169,10 @@ export function bookingReducer(state: BookingState, action: BookingAction): Book
       const { date, slot } = state.attempt;
       return {
         ...shared,
-        takenSlots: { ...state.takenSlots, [date]: [...(state.takenSlots[date] ?? []), slot.start] },
+        takenSlots: {
+          ...state.takenSlots,
+          [date]: [...(state.takenSlots[date] ?? []), slot.start],
+        },
         step: "dateTime",
         date,
         slot: null,
@@ -200,7 +203,14 @@ export function bookingReducer(state: BookingState, action: BookingAction): Book
 
     case "START_OVER":
       if (state.step !== "confirmed") return state;
-      return { ...shared, step: "dateTime", date: null, slot: null, slotTaken: false, attempt: null };
+      return {
+        ...shared,
+        step: "dateTime",
+        date: null,
+        slot: null,
+        slotTaken: false,
+        attempt: null,
+      };
   }
 }
 
@@ -230,7 +240,8 @@ export function bookingFailedAction(error: unknown): BookingAction {
   if (!isBookingRefused(error)) return { type: "BOOKING_UNCERTAIN" };
   const conflict = bookingConflictOf(error);
   if (conflict === "slotTaken") return { type: "BOOKING_CONFLICT" };
-  if (conflict === "keyReused") return { type: "BOOKING_REJECTED", rejection: { reason: "keyReused" } };
+  if (conflict === "keyReused")
+    return { type: "BOOKING_REJECTED", rejection: { reason: "keyReused" } };
   const { message, fieldErrors } = error;
   return { type: "BOOKING_REJECTED", rejection: { reason: "invalid", message, fieldErrors } };
 }

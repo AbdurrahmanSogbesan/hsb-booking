@@ -67,7 +67,10 @@ export function Button({
       type={type}
       disabled={disabled || isLoading}
       aria-busy={isLoading || undefined}
-      className={cn(buttonStyles({ variant, size, fullWidth, pressable, neutralWhenDisabled }), className)}
+      className={cn(
+        buttonStyles({ variant, size, fullWidth, pressable, neutralWhenDisabled }),
+        className,
+      )}
       {...props}
     >
       {isLoading && <Spinner />}

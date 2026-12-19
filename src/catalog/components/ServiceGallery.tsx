@@ -111,12 +111,30 @@ export function ServiceGallery({ name, imageUrls }: ServiceGalleryProps) {
                 onOpen={openViewer}
               />
               {count === 2 && (
-                <PhotoTile url={imageUrls[1]} index={1} count={count} sizes="440px" onOpen={openViewer} />
+                <PhotoTile
+                  url={imageUrls[1]}
+                  index={1}
+                  count={count}
+                  sizes="440px"
+                  onOpen={openViewer}
+                />
               )}
               {count >= 3 && (
                 <div className="grid min-h-0 gap-2">
-                  <PhotoTile url={imageUrls[1]} index={1} count={count} sizes="368px" onOpen={openViewer} />
-                  <PhotoTile url={imageUrls[2]} index={2} count={count} sizes="368px" onOpen={openViewer} />
+                  <PhotoTile
+                    url={imageUrls[1]}
+                    index={1}
+                    count={count}
+                    sizes="368px"
+                    onOpen={openViewer}
+                  />
+                  <PhotoTile
+                    url={imageUrls[2]}
+                    index={2}
+                    count={count}
+                    sizes="368px"
+                    onOpen={openViewer}
+                  />
                 </div>
               )}
             </>
@@ -135,7 +153,12 @@ export function ServiceGallery({ name, imageUrls }: ServiceGalleryProps) {
       </div>
 
       {count > 0 && (
-        <PhotoViewer name={name} imageUrls={imageUrls} openIndex={openIndex} onClose={closeViewer} />
+        <PhotoViewer
+          name={name}
+          imageUrls={imageUrls}
+          openIndex={openIndex}
+          onClose={closeViewer}
+        />
       )}
     </>
   );

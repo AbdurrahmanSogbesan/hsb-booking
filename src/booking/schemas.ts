@@ -6,5 +6,7 @@ export const emailSchema = z
   .string()
   .trim()
   .min(1, { error: "Enter your email address." })
-  .max(EMAIL_MAX_LENGTH, { error: `Use an email address of ${EMAIL_MAX_LENGTH} characters or fewer.` })
+  .max(EMAIL_MAX_LENGTH, {
+    error: `Use an email address of ${EMAIL_MAX_LENGTH} characters or fewer.`,
+  })
   .pipe(z.email({ error: "Enter a valid email, like name@example.com." }));
