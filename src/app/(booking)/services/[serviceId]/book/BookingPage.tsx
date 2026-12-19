@@ -3,10 +3,9 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { BookingFlow, BookingFlowSkeleton, clearConfirmation } from "@/booking";
-import { ServiceNotFound, useService } from "@/catalog";
+import { isServiceNotFound, ServiceNotFound, useService } from "@/catalog";
 import { ErrorState } from "@/shared/components/ErrorState";
 import { Skeleton } from "@/shared/components/Skeleton";
-import { ApiError } from "@/shared/utils/apiClient";
 import { isRetryingAfterError } from "@/shared/utils/queryClient";
 
 // The app layer joins the two modules: catalog loads the service, booking books it.
@@ -34,7 +33,7 @@ export function BookingPage({ serviceId }: { serviceId: string }) {
 
   return (
     <div className="mx-auto w-full max-w-booking px-4 py-8 sm:px-6 sm:py-12">
-      {error instanceof ApiError && (error.status === 404 || error.status === 400) ? (
+      {isServiceNotFound(error) ? (
         <>
           <meta name="robots" content="noindex" />
           <ServiceNotFound />

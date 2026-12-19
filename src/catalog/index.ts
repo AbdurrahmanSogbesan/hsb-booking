@@ -5,4 +5,4 @@ export {
   ServiceNotFound,
 } from "./components/ServiceDetails";
 export { useService } from "./hooks/catalog";
-export { isServiceId } from "./services/catalog";
+export { isServiceId, isServiceNotFound } from "./services/catalog";

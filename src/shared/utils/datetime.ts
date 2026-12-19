@@ -5,6 +5,9 @@ export const PROVIDER_TIME_ZONE = "Africa/Lagos";
 export const PROVIDER_TIME_ZONE_LABEL = "WAT";
 const PROVIDER_UTC_OFFSET = "+01:00";
 
+// The API has no duration field; every slot is 30 minutes.
+export const APPOINTMENT_MINUTES = 30;
+
 // Formatting goes through Intl instead of TZDate: every TZDate construction calls
 // `new Date()`, which Next rejects during prerendering with Cache Components.
 const dateParts = new Intl.DateTimeFormat("en-US", {

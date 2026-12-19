@@ -2,13 +2,18 @@ import { CalendarPlus } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import { Button, buttonStyles } from "@/shared/components/Button";
-import { formatDay, formatTimeRange, PROVIDER_TIME_ZONE_LABEL } from "@/shared/utils/datetime";
+import {
+  APPOINTMENT_MINUTES,
+  formatDay,
+  formatTimeRange,
+  PROVIDER_TIME_ZONE_LABEL,
+} from "@/shared/utils/datetime";
 import { cn, formatPrice } from "@/shared/utils/utils";
 import { clearConfirmation } from "../bookingFlow";
 import { buildCalendarFile, downloadCalendarFile } from "../calendarFile";
 import type { Booking } from "../services/booking";
 import type { BookableService } from "./BookingFlow";
-import { APPOINTMENT_MINUTES, ServiceThumbnail } from "./BookingSummary";
+import { ServiceThumbnail } from "./BookingSummary";
 
 const COPIED_MS = 2000;
 

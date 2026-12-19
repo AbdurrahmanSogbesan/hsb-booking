@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from "@/shared/utils/apiClient";
+import { ApiError, apiGet, apiPost } from "@/shared/utils/apiClient";
 
 const CATEGORIES_PER_PAGE = 100;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -68,6 +68,10 @@ export async function listServices(request: ListServicesRequest): Promise<Servic
 // Checked on the server before rendering, so a malformed id never reaches the API.
 export function isServiceId(id: string) {
   return UUID_PATTERN.test(id);
+}
+
+export function isServiceNotFound(error: unknown) {
+  return error instanceof ApiError && (error.status === 404 || error.status === 400);
 }
 
 export async function getService(id: string): Promise<Service> {

@@ -7,17 +7,14 @@ import { buttonStyles } from "@/shared/components/Button";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { ErrorState } from "@/shared/components/ErrorState";
 import { Skeleton } from "@/shared/components/Skeleton";
-import { ApiError } from "@/shared/utils/apiClient";
-import { PROVIDER_TIME_ZONE_LABEL } from "@/shared/utils/datetime";
+import { APPOINTMENT_MINUTES, PROVIDER_TIME_ZONE_LABEL } from "@/shared/utils/datetime";
 import { isRetryingAfterError } from "@/shared/utils/queryClient";
 import { cn, formatPrice } from "@/shared/utils/utils";
 import { useService } from "../hooks/catalog";
+import { isServiceNotFound } from "../services/catalog";
 import { CatalogBackLink } from "./CatalogBackLink";
 import { ProviderDetails, ProviderDetailsSkeleton } from "./ProviderDetails";
 import { ServiceGallery } from "./ServiceGallery";
-
-// The API has no duration field; every bookable slot is 30 minutes.
-const APPOINTMENT_MINUTES = 30;
 
 const BOOKING_STEPS = [
   "Pick a date and a time that suits you.",
@@ -39,7 +36,7 @@ export function ServiceDetails({ serviceId, renderNextAvailable }: ServiceDetail
     if (!error && !isRetrying) return <ServiceDetailsSkeleton />;
 
     // notFound() only works on the server, so an API 404 renders the same UI here.
-    if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
+    if (isServiceNotFound(error)) {
       return (
         <WithBackLink>
           <meta name="robots" content="noindex" />
