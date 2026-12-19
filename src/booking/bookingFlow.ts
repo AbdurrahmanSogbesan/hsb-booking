@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { ApiError, type FieldErrors } from "@/shared/utils/apiClient";
 import { providerDateTimeISO } from "@/shared/utils/datetime";
+import { readSession, removeSession, writeSession } from "@/shared/utils/storage";
 import { bookingConflictOf, type Booking, type Slot } from "./services/booking";
 
 const ATTEMPT_STORAGE_PREFIX = "hsb:booking-attempt:";
@@ -265,33 +266,17 @@ function attemptStorageKey(serviceId: string) {
   return `${ATTEMPT_STORAGE_PREFIX}${serviceId}`;
 }
 
-// sessionStorage can throw (blocked storage, quota) or hold an old shape. Booking still
-// works without it; only recovery after a refresh is lost.
 export function loadAttempt(serviceId: string): Attempt | null {
-  try {
-    const stored = sessionStorage.getItem(attemptStorageKey(serviceId));
-    if (!stored) return null;
-    const parsed = attemptSchema.safeParse(JSON.parse(stored));
-    return parsed.success && parsed.data.serviceId === serviceId ? parsed.data : null;
-  } catch {
-    return null;
-  }
+  const parsed = attemptSchema.safeParse(readSession(attemptStorageKey(serviceId)));
+  return parsed.success && parsed.data.serviceId === serviceId ? parsed.data : null;
 }
 
 export function saveAttempt(attempt: Attempt) {
-  try {
-    sessionStorage.setItem(attemptStorageKey(attempt.serviceId), JSON.stringify(attempt));
-  } catch {
-    // Not saved: the booking goes ahead, it just can't be resumed after a refresh.
-  }
+  writeSession(attemptStorageKey(attempt.serviceId), attempt);
 }
 
 export function clearAttempt(serviceId: string) {
-  try {
-    sessionStorage.removeItem(attemptStorageKey(serviceId));
-  } catch {
-    // Nothing was saved if storage is unavailable.
-  }
+  removeSession(attemptStorageKey(serviceId));
 }
 
 const confirmationSchema = z.object({
@@ -310,36 +295,22 @@ function confirmationStorageKey(serviceId: string) {
 }
 
 export function loadConfirmation(serviceId: string): Confirmation | null {
-  try {
-    const stored = sessionStorage.getItem(confirmationStorageKey(serviceId));
-    if (!stored) return null;
-    const parsed = confirmationSchema.safeParse(JSON.parse(stored));
-    if (!parsed.success) return null;
-    const { attempt, booking, savedAt } = parsed.data;
-    if (Date.now() - savedAt > CONFIRMATION_TTL_MS) return null;
-    return attempt.serviceId === serviceId && booking.serviceId === serviceId
-      ? { attempt, booking }
-      : null;
-  } catch {
-    return null;
-  }
+  const parsed = confirmationSchema.safeParse(readSession(confirmationStorageKey(serviceId)));
+  if (!parsed.success) return null;
+  const { attempt, booking, savedAt } = parsed.data;
+  if (Date.now() - savedAt > CONFIRMATION_TTL_MS) return null;
+  return attempt.serviceId === serviceId && booking.serviceId === serviceId
+    ? { attempt, booking }
+    : null;
 }
 
 export function saveConfirmation(confirmation: Confirmation) {
-  try {
-    sessionStorage.setItem(
-      confirmationStorageKey(confirmation.attempt.serviceId),
-      JSON.stringify({ ...confirmation, savedAt: Date.now() }),
-    );
-  } catch {
-    // A refresh will start a new booking instead.
-  }
+  writeSession(confirmationStorageKey(confirmation.attempt.serviceId), {
+    ...confirmation,
+    savedAt: Date.now(),
+  });
 }
 
 export function clearConfirmation(serviceId: string) {
-  try {
-    sessionStorage.removeItem(confirmationStorageKey(serviceId));
-  } catch {
-    // Nothing was saved if storage is unavailable.
-  }
+  removeSession(confirmationStorageKey(serviceId));
 }

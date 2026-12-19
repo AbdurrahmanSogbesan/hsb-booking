@@ -3,17 +3,14 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
+import { readSession, writeSession } from "@/shared/utils/storage";
 
 // Kept in sessionStorage so service URLs stay clean and each tab returns to its own filters.
 const STORAGE_KEY = "hsb:catalog-href";
 
 function readCatalogHref() {
-  try {
-    const href = sessionStorage.getItem(STORAGE_KEY);
-    return href?.startsWith("/?") ? href : "/";
-  } catch {
-    return "/";
-  }
+  const href = readSession(STORAGE_KEY);
+  return typeof href === "string" && href.startsWith("/?") ? href : "/";
 }
 
 function subscribe() {
@@ -21,13 +18,7 @@ function subscribe() {
 }
 
 export function RememberCatalogHref({ href }: { href: string }) {
-  useEffect(() => {
-    try {
-      sessionStorage.setItem(STORAGE_KEY, href);
-    } catch {
-      // Storage can be unavailable (private browsing, blocked site data); the link falls back to "/".
-    }
-  }, [href]);
+  useEffect(() => writeSession(STORAGE_KEY, href), [href]);
 
   return null;
 }
