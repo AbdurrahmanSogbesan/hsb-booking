@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, X } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { BookingFlow, BookingFlowSkeleton, clearConfirmation } from "@/booking";
 import { ServiceNotFound, useService } from "@/catalog";
@@ -71,14 +71,6 @@ export function BookingTopBar({ serviceId }: { serviceId: string }) {
           <ChevronLeft aria-hidden className="size-4" />
           Back to service
         </Link>
-        <Link
-          href={serviceHref}
-          onClick={leave}
-          aria-label="Close booking"
-          className="-mr-2 grid size-10 place-items-center rounded-full text-ink-muted hover:bg-blush hover:text-ink"
-        >
-          <X aria-hidden className="size-5" />
-        </Link>
       </div>
     </nav>
   );
@@ -90,7 +82,6 @@ export function BookingPageSkeleton() {
       <div className={topBarClass}>
         <div className={topBarInnerClass}>
           <Skeleton className="h-5 w-32" />
-          <Skeleton className="size-8 rounded-full" />
         </div>
       </div>
       <BookingFlowSkeleton />
