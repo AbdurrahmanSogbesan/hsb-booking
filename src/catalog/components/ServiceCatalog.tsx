@@ -3,6 +3,7 @@
 import { FileQuestion, Info, SearchX, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import type { ReactNode } from "react";
 import { buttonStyles } from "@/shared/components/Button";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { ErrorState } from "@/shared/components/ErrorState";
@@ -18,7 +19,7 @@ import {
   toListServicesRequest,
   type CatalogQuery,
 } from "../searchParams";
-import type { Category, ListServicesRequest, ServicesPage } from "../services/catalog";
+import type { Category, ListServicesRequest } from "../services/catalog";
 import { RememberCatalogHref } from "./CatalogBackLink";
 import { CatalogFilters } from "./CatalogFilters";
 import { Pagination } from "./Pagination";
@@ -86,12 +87,13 @@ function CatalogResults({
   const servicesQuery = useServices(request, enabled);
   const { data, isError, isPlaceholderData, refetch } = servicesQuery;
   const isRetrying = isRetryingAfterError(servicesQuery);
+  const filtered = hasActiveFilters(query);
 
   if (!data) {
     if (!isError && !isRetrying) return <ResultsSkeleton />;
     return (
       <>
-        {hasActiveFilters(query) && (
+        {filtered && (
           <div className="mb-4 flex h-5 items-center justify-end">
             <ClearFiltersLink />
           </div>
@@ -106,42 +108,7 @@ function CatalogResults({
     );
   }
 
-  return (
-    <div
-      aria-busy={isPlaceholderData}
-      className={cn("transition-opacity", isPlaceholderData && "opacity-60")}
-    >
-      <ResultsContent
-        query={query}
-        categories={categories}
-        request={request}
-        data={data}
-        categoriesFailed={categoriesFailed}
-        isUpdating={isPlaceholderData}
-      />
-    </div>
-  );
-}
-
-type ResultsContentProps = {
-  query: CatalogQuery;
-  categories: Category[] | null;
-  request: ListServicesRequest;
-  data: ServicesPage;
-  categoriesFailed: boolean;
-  isUpdating: boolean;
-};
-
-function ResultsContent({
-  query,
-  categories,
-  request,
-  data,
-  categoriesFailed,
-  isUpdating,
-}: ResultsContentProps) {
   const { services, pagination } = data;
-  const filtered = hasActiveFilters(query);
   const filtersApplied =
     request.filters.categoryIds !== undefined || request.filters.price !== undefined;
 
@@ -154,8 +121,9 @@ function ResultsContent({
       : null,
   ].filter((notice) => notice !== null);
 
+  let content: ReactNode;
   if (services.length === 0 && pagination.total > 0) {
-    return (
+    content = (
       <EmptyState
         icon={<FileQuestion className="size-6" />}
         title="This page doesn't exist"
@@ -171,10 +139,8 @@ function ResultsContent({
         }
       />
     );
-  }
-
-  if (services.length === 0 && filtered) {
-    return (
+  } else if (services.length === 0 && filtered) {
+    content = (
       <EmptyState
         icon={<SearchX className="size-6" />}
         title="No services match"
@@ -182,49 +148,58 @@ function ResultsContent({
         action={<RemovableFilters query={query} categories={categories} />}
       />
     );
-  }
-
-  if (services.length === 0) {
-    return (
+  } else if (services.length === 0) {
+    content = (
       <EmptyState
         icon={<Sparkles className="size-6" />}
         title="No services yet"
         description="New treatments are added regularly. Check back soon."
       />
     );
+  } else {
+    content = (
+      <section aria-labelledby="results-heading">
+        <h2 id="results-heading" className="sr-only">
+          Services
+        </h2>
+        {notices.map((notice) => (
+          <p
+            key={notice}
+            className="mb-4 flex items-start gap-2 rounded-control bg-blush px-4 py-3 text-sm"
+          >
+            <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-wine" />
+            {notice}
+          </p>
+        ))}
+        <div className="mb-4 flex h-5 items-center justify-between gap-4">
+          {isPlaceholderData ? (
+            <Spinner label="Updating results" />
+          ) : (
+            <p className="text-sm text-ink-muted">
+              {resultsLabel(pagination.total, filtersApplied)}
+            </p>
+          )}
+          {filtered && <ClearFiltersLink />}
+        </div>
+        <ul className="grid grid-cols-1 gap-x-3 gap-y-6 min-[22.5rem]:grid-cols-2 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
+          {services.map((service, index) => (
+            <li key={service.id}>
+              <ServiceCard service={service} preloadImage={index < PRELOADED_IMAGES} />
+            </li>
+          ))}
+        </ul>
+        <Pagination query={query} page={query.page} totalPages={pagination.totalPages} />
+      </section>
+    );
   }
 
   return (
-    <section aria-labelledby="results-heading">
-      <h2 id="results-heading" className="sr-only">
-        Services
-      </h2>
-      {notices.map((notice) => (
-        <p
-          key={notice}
-          className="mb-4 flex items-start gap-2 rounded-control bg-blush px-4 py-3 text-sm"
-        >
-          <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-wine" />
-          {notice}
-        </p>
-      ))}
-      <div className="mb-4 flex h-5 items-center justify-between gap-4">
-        {isUpdating ? (
-          <Spinner label="Updating results" />
-        ) : (
-          <p className="text-sm text-ink-muted">{resultsLabel(pagination.total, filtersApplied)}</p>
-        )}
-        {filtered && <ClearFiltersLink />}
-      </div>
-      <ul className="grid grid-cols-1 gap-x-3 gap-y-6 min-[22.5rem]:grid-cols-2 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
-        {services.map((service, index) => (
-          <li key={service.id}>
-            <ServiceCard service={service} preloadImage={index < PRELOADED_IMAGES} />
-          </li>
-        ))}
-      </ul>
-      <Pagination query={query} page={query.page} totalPages={pagination.totalPages} />
-    </section>
+    <div
+      aria-busy={isPlaceholderData}
+      className={cn("transition-opacity", isPlaceholderData && "opacity-60")}
+    >
+      {content}
+    </div>
   );
 }
 
