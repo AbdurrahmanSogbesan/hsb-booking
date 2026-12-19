@@ -83,7 +83,6 @@ export function BookingSummary({
       onClick={action.onClick}
       disabled={action.disabled}
       fullWidth={!inBar}
-      neutralWhenDisabled
       pressable
     >
       {action.label}
