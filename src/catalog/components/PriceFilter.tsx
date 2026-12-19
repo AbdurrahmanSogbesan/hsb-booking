@@ -94,7 +94,7 @@ export function PriceFilter({ query }: { query: CatalogQuery }) {
       ref={containerRef}
       onKeyDown={handleKeyDown}
       onBlur={handleBlur}
-      className="relative ml-auto flex-none"
+      className="relative ml-auto flex-none max-sm:ml-0"
     >
       <div
         className={cn(

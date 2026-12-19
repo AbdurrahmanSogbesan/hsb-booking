@@ -77,7 +77,7 @@ export function CategoryChips({ categories, query }: { categories: Category[]; q
   }
 
   return (
-    <Form action="/" className="relative min-w-0 flex-1">
+    <Form action="/" className="relative min-w-0 flex-1 max-sm:basis-full">
       <fieldset className="min-w-0">
         <legend className="sr-only">Category</legend>
         <div

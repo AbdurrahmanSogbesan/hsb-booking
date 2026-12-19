@@ -261,8 +261,8 @@ function RemovableFilters({ query, categories }: { query: CatalogQuery; categori
 
 function FiltersSkeleton() {
   return (
-    <div className="mb-4 flex gap-2 overflow-hidden">
-      <div className="flex min-w-0 flex-1 gap-2 overflow-hidden">
+    <div className="mb-4 flex gap-2 overflow-hidden max-sm:flex-wrap">
+      <div className="flex min-w-0 flex-1 gap-2 overflow-hidden max-sm:basis-full">
         {Array.from({ length: 8 }, (_, index) => (
           <Skeleton key={index} className="h-9 w-24 flex-none rounded-full" />
         ))}

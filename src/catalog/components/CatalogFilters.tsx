@@ -11,7 +11,7 @@ type CatalogFiltersProps = {
 export function CatalogFilters({ categories, query }: CatalogFiltersProps) {
   return (
     <div className="mb-4">
-      <div className="flex items-start gap-2">
+      <div className="flex items-start gap-2 max-sm:flex-wrap">
         {categories && categories.length > 0 && (
           <CategoryChips categories={categories} query={query} />
         )}
