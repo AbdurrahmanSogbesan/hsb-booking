@@ -16,7 +16,13 @@ function PageLink({ href, children }: { href?: string; children: ReactNode }) {
 
   if (!href) {
     return (
-      <span aria-disabled="true" className={cn(className, "cursor-not-allowed opacity-50")}>
+      <span
+        aria-disabled="true"
+        className={cn(
+          className,
+          "cursor-not-allowed aria-disabled:border-transparent aria-disabled:bg-neutral-soft aria-disabled:text-ink-muted",
+        )}
+      >
         {children}
       </span>
     );
