@@ -83,7 +83,7 @@ test("a taken slot sends the customer back to pick another time, which then book
   await page.getByRole("button", { name: "Confirm booking · ₦18,000" }).click();
 
   const times = page.getByRole("region", { name: "Times on Saturday, 19 December" });
-  await expect(times.getByText("That time was just booked. Please pick another.")).toBeVisible();
+  await expect(times.getByText("That time was just booked. Pick another.")).toBeVisible();
   await expect(times.getByRole("button", { name: "9:30 AM" })).toBeVisible();
   await expect(times.getByRole("button", { name: "9:00 AM" })).toHaveCount(0);
 

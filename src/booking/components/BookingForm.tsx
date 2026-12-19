@@ -138,7 +138,7 @@ export function BookingForm({
             <p className="font-semibold">We couldn&apos;t book this time</p>
             <p className="mt-0.5 text-ink-muted">
               {rejection.reason === "keyReused"
-                ? "Something went wrong on our side. Please confirm the booking again."
+                ? "Something went wrong on our side. Confirm the booking again."
                 : rejection.message}
             </p>
           </div>

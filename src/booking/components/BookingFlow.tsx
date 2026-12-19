@@ -48,7 +48,7 @@ type View = "dateTime" | "details" | "unknown" | "confirmed";
 const STEPS = ["Date & time", "Details", "Confirmed"];
 const STEP_INDEX: Record<View, number> = { dateTime: 0, details: 1, unknown: 1, confirmed: 2 };
 
-const SLOT_TAKEN_MESSAGE = "That time was just booked. Please pick another.";
+const SLOT_TAKEN_MESSAGE = "That time was just booked. Pick another.";
 
 function viewOf(state: BookingState): View {
   switch (state.step) {
