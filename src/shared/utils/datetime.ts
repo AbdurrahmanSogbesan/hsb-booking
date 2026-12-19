@@ -47,6 +47,13 @@ export function providerDateTime(dateKey: string, time = "00:00") {
   return new Date(providerDateTimeISO(dateKey, time));
 }
 
+export type CalendarMonth = { year: number; month: number };
+
+export function addMonths({ year, month }: CalendarMonth, count: number): CalendarMonth {
+  const index = month - 1 + count;
+  return { year: year + Math.floor(index / 12), month: (index % 12) + 1 };
+}
+
 export function toDateKey(date: Date) {
   const { year, month, day } = partsOf(numericDateParts, date);
   return `${year}-${month}-${day}`;

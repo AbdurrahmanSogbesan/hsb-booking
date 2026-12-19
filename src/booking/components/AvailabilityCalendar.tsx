@@ -9,12 +9,16 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { ErrorState } from "@/shared/components/ErrorState";
 import { Skeleton } from "@/shared/components/Skeleton";
 import { Spinner } from "@/shared/components/Spinner";
-import { PROVIDER_TIME_ZONE, providerDateTime, toDateKey } from "@/shared/utils/datetime";
+import {
+  addMonths,
+  type CalendarMonth,
+  PROVIDER_TIME_ZONE,
+  providerDateTime,
+  toDateKey,
+} from "@/shared/utils/datetime";
 import { isRetryingAfterError } from "@/shared/utils/queryClient";
 import { NEXT_AVAILABLE_MONTHS_AHEAD, useCalendar, useNextAvailableDate } from "../hooks/booking";
 import type { CalendarDayStatus } from "../services/booking";
-
-type CalendarMonth = { year: number; month: number };
 
 const navButton =
   "grid size-10 place-items-center rounded-full text-ink hover:bg-blush aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:bg-transparent";
@@ -61,11 +65,6 @@ const labels: Partial<Labels> = {
 function monthOf(dateKey: string): CalendarMonth {
   const [year, month] = dateKey.split("-").map(Number);
   return { year, month };
-}
-
-function addMonths({ year, month }: CalendarMonth, count: number): CalendarMonth {
-  const index = month - 1 + count;
-  return { year: year + Math.floor(index / 12), month: (index % 12) + 1 };
 }
 
 function firstDayOf({ year, month }: CalendarMonth) {

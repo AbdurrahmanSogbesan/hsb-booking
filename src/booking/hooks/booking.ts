@@ -1,6 +1,12 @@
-import { skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  queryOptions,
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { ApiError } from "@/shared/utils/apiClient";
-import { toDateKey } from "@/shared/utils/datetime";
+import { addMonths, toDateKey } from "@/shared/utils/datetime";
 import {
   clearAttempt,
   isBookingRefused,
@@ -23,20 +29,22 @@ const availabilityKey = (providerId: string, serviceId: string) =>
   ["booking", providerId, serviceId] as const;
 
 const bookingKeys = {
-  calendar: (providerId: string, serviceId: string, month: number, year: number) =>
-    [...availabilityKey(providerId, serviceId), "calendar", year, month] as const,
   slots: (providerId: string, serviceId: string, date: string | null) =>
     [...availabilityKey(providerId, serviceId), "slots", date] as const,
   nextAvailable: (providerId: string, serviceId: string) =>
     [...availabilityKey(providerId, serviceId), "next-available"] as const,
 };
 
-export function useCalendar(providerId: string, serviceId: string, month: number, year: number) {
-  return useQuery({
-    queryKey: bookingKeys.calendar(providerId, serviceId, month, year),
+function calendarQueryOptions(providerId: string, serviceId: string, month: number, year: number) {
+  return queryOptions({
+    queryKey: [...availabilityKey(providerId, serviceId), "calendar", year, month] as const,
     queryFn: () => getCalendar(providerId, { month, year, serviceId }),
     staleTime: CALENDAR_STALE_TIME_MS,
   });
+}
+
+export function useCalendar(providerId: string, serviceId: string, month: number, year: number) {
+  return useQuery(calendarQueryOptions(providerId, serviceId, month, year));
 }
 
 export function useSlots(providerId: string, serviceId: string, date: string | null) {
@@ -55,16 +63,12 @@ export function useNextAvailableDate(providerId: string, serviceId: string) {
       const [currentYear, currentMonth] = toDateKey(new Date()).split("-").map(Number);
 
       for (let offset = 0; offset <= NEXT_AVAILABLE_MONTHS_AHEAD; offset++) {
-        const monthIndex = currentMonth - 1 + offset;
-        const month = (monthIndex % 12) + 1;
-        const year = currentYear + Math.floor(monthIndex / 12);
+        const { year, month } = addMonths({ year: currentYear, month: currentMonth }, offset);
         // Goes through the calendar's cache, so the month it finds is already loaded when
         // the calendar opens on it.
-        const calendar = await queryClient.fetchQuery({
-          queryKey: bookingKeys.calendar(providerId, serviceId, month, year),
-          queryFn: () => getCalendar(providerId, { month, year, serviceId }),
-          staleTime: CALENDAR_STALE_TIME_MS,
-        });
+        const calendar = await queryClient.fetchQuery(
+          calendarQueryOptions(providerId, serviceId, month, year),
+        );
         const day = calendar.find(({ status }) => status === "available");
         if (day) return day.date;
       }
