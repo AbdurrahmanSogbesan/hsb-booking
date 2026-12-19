@@ -1,12 +1,9 @@
-import { tzOffset } from "@date-fns/tz";
-
 export const PROVIDER_TIME_ZONE = "Africa/Lagos";
 
 // Intl (and so tzName) only offers "GMT+1" as the short name for Africa/Lagos in en-US.
 // Lagos has no daylight saving, so the abbreviation never changes.
 export const PROVIDER_TIME_ZONE_LABEL = "WAT";
-
-const MS_PER_MINUTE = 60_000;
+const PROVIDER_UTC_OFFSET = "+01:00";
 
 // Formatting goes through Intl instead of TZDate: every TZDate construction calls
 // `new Date()`, which Next rejects during prerendering with Cache Components.
@@ -42,29 +39,12 @@ function partsOf(formatter: Intl.DateTimeFormat, date: Date) {
   return parts;
 }
 
-function formatOffset(offsetMinutes: number) {
-  const sign = offsetMinutes < 0 ? "-" : "+";
-  const absolute = Math.abs(offsetMinutes);
-  const hours = String(Math.floor(absolute / 60)).padStart(2, "0");
-  const minutes = String(absolute % 60).padStart(2, "0");
-  return `${sign}${hours}:${minutes}`;
-}
-
-function resolveProviderTime(dateKey: string, time: string) {
-  const [year, month, day] = dateKey.split("-").map(Number);
-  const [hours, minutes] = time.split(":").map(Number);
-  const wallClockAsUtc = Date.UTC(year, month - 1, day, hours, minutes);
-  const offsetMinutes = tzOffset(PROVIDER_TIME_ZONE, new Date(wallClockAsUtc));
-  return { instant: wallClockAsUtc - offsetMinutes * MS_PER_MINUTE, offsetMinutes };
+export function providerDateTimeISO(dateKey: string, time: string) {
+  return `${dateKey}T${time}:00${PROVIDER_UTC_OFFSET}`;
 }
 
 export function providerDateTime(dateKey: string, time = "00:00") {
-  return new Date(resolveProviderTime(dateKey, time).instant);
-}
-
-export function providerDateTimeISO(dateKey: string, time: string) {
-  const { offsetMinutes } = resolveProviderTime(dateKey, time);
-  return `${dateKey}T${time}:00${formatOffset(offsetMinutes)}`;
+  return new Date(providerDateTimeISO(dateKey, time));
 }
 
 export function toDateKey(date: Date) {
