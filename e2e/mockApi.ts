@@ -6,7 +6,6 @@ import {
   NOW,
   services,
   slots,
-  type ApiCalendarDay,
   type ApiPagination,
   type ApiService,
   type ApiServiceSummary,
@@ -117,14 +116,7 @@ export async function mockService(page: Page, service: ApiService) {
 export async function mockAvailability(page: Page) {
   await page.route(`${API}/providers/${glowStudio.id}/availability-calendar`, (route) => {
     const { month, year } = route.request().postDataJSON();
-    const daysInMonth = new Date(year, month, 0).getDate();
-    const calendar: ApiCalendarDay[] =
-      month === 12 && year === 2026
-        ? december2026
-        : Array.from({ length: daysInMonth }, (_, index) => ({
-            date: `${year}-${String(month).padStart(2, "0")}-${String(index + 1).padStart(2, "0")}`,
-            status: "closed",
-          }));
+    const calendar = month === 12 && year === 2026 ? december2026 : [];
     return fulfillJson(route, 200, { calendar });
   });
   await page.route(`${API}/providers/${glowStudio.id}/available-slots`, (route) =>

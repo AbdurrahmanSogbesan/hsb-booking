@@ -72,11 +72,6 @@ export function formatDayMonth(date: Date) {
   return `${weekday}, ${day} ${month}`;
 }
 
-function formatShortDay(date: Date) {
-  const { weekday, day, month, year } = partsOf(shortDateParts, date);
-  return `${weekday}, ${day} ${month} ${year}`;
-}
-
 export function formatShortDayMonth(date: Date) {
   const { weekday, day, month } = partsOf(shortDateParts, date);
   return `${weekday}, ${day} ${month}`;
@@ -97,5 +92,6 @@ export function formatTimeRange(start: Date, end: Date) {
 }
 
 export function formatDateTime(date: Date) {
-  return `${formatShortDay(date)}, ${formatTime(date)} ${PROVIDER_TIME_ZONE_LABEL}`;
+  const { weekday, day, month, year } = partsOf(shortDateParts, date);
+  return `${weekday}, ${day} ${month} ${year}, ${formatTime(date)} ${PROVIDER_TIME_ZONE_LABEL}`;
 }

@@ -63,7 +63,6 @@ export type ApiBooking = {
 export type ApiErrorBody = {
   statusCode: number;
   timestamp: string;
-  path: string;
   message: string;
   code?: string;
 };
@@ -179,11 +178,10 @@ export function bookingFor(request: ApiBookingRequest): ApiBooking {
   };
 }
 
-export function errorBody(status: number, path: string, message: string, code?: string) {
+export function errorBody(status: number, message: string, code?: string) {
   const body: ApiErrorBody = {
     statusCode: status,
     timestamp: NOW.toISOString(),
-    path,
     message,
   };
   if (code) body.code = code;

@@ -10,7 +10,6 @@ import {
 import { API, expect, fulfillJson, mockAvailability, mockService, test } from "./mockApi";
 
 const BOOKINGS_URL = `${API}/providers/${glowStudio.id}/bookings`;
-const BOOKINGS_PATH = `/api/v1/fe/hiring/providers/${glowStudio.id}/bookings`;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 async function openBookingPage(page: Page) {
@@ -72,7 +71,7 @@ test("a taken slot sends the customer back to pick another time, which then book
       return fulfillJson(
         route,
         409,
-        errorBody(409, BOOKINGS_PATH, "Interview slot is already booked", "RESOURCE_CONFLICT"),
+        errorBody(409, "Interview slot is already booked", "RESOURCE_CONFLICT"),
       );
     }
     return fulfillJson(route, 201, bookingFor(request));
@@ -103,11 +102,7 @@ test("a server error is retried with the same key and shows one confirmation", a
     const request: ApiBookingRequest = route.request().postDataJSON();
     requests.push(request);
     if (requests.length === 1) {
-      return fulfillJson(
-        route,
-        503,
-        errorBody(503, BOOKINGS_PATH, "Service temporarily unavailable"),
-      );
+      return fulfillJson(route, 503, errorBody(503, "Service temporarily unavailable"));
     }
     return fulfillJson(route, 201, bookingFor(request));
   });

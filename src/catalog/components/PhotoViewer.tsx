@@ -57,7 +57,7 @@ function ViewerContent({ name, imageUrls, startIndex, onClose }: ViewerContentPr
     const clamped = Math.min(Math.max(next, 0), count - 1);
     setIndex(clamped);
     const track = trackRef.current;
-    if (track && track.clientWidth > 0) track.scrollTo({ left: clamped * track.clientWidth });
+    track?.scrollTo({ left: clamped * track.clientWidth });
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
