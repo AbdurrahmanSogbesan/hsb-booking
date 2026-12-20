@@ -17,4 +17,8 @@ describe("formatLocalTime", () => {
     expect(formatLocalTime(tenAmInLagos, "Africa/Lagos")).toBeNull();
     expect(formatLocalTime(tenAmInLagos, "Europe/Paris")).toBeNull();
   });
+
+  it("returns null instead of throwing when the browser's zone is unknown", () => {
+    expect(formatLocalTime(tenAmInLagos, "Etc/Unknown")).toBeNull();
+  });
 });

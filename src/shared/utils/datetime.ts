@@ -86,16 +86,21 @@ export function formatLocalTime(
   date: Date,
   timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone,
 ) {
-  const localParts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    weekday: "short",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  });
+  let localParts: Intl.DateTimeFormat;
+  try {
+    localParts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      weekday: "short",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+  } catch {
+    return null;
+  }
   const { weekday, day, month, year, hour, minute, dayPeriod } = partsOf(localParts, date);
   const localTime = `${hour}:${minute} ${dayPeriod}`;
   if (`${year}-${month}-${day}` !== toDateKey(date)) return `${localTime} ${weekday}`;
