@@ -156,7 +156,7 @@ test.describe("in London", () => {
     await page.getByRole("button", { name: "9:00 AM" }).click();
 
     const summary = page.getByRole("complementary", { name: "Booking summary" });
-    await expect(summary.getByText("9:00 – 9:30 AM")).toBeVisible();
-    await expect(summary.getByText("8:00 AM your time")).toBeVisible();
+    await expect(summary.getByText("9:00 – 9:30 AM WAT")).toBeVisible();
+    await expect(summary.getByText(/^8:00 AM GMT(\+0)? \(your time\)$/)).toBeVisible();
   });
 });

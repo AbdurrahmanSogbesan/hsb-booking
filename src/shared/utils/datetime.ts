@@ -97,14 +97,20 @@ export function formatLocalTime(
       hour: "numeric",
       minute: "2-digit",
       hour12: true,
+      timeZoneName: "short",
     });
   } catch {
     return null;
   }
-  const { weekday, day, month, year, hour, minute, dayPeriod } = partsOf(localParts, date);
+  const { weekday, day, month, year, hour, minute, dayPeriod, timeZoneName } = partsOf(
+    localParts,
+    date,
+  );
   const localTime = `${hour}:${minute} ${dayPeriod}`;
-  if (`${year}-${month}-${day}` !== toDateKey(date)) return `${localTime} ${weekday}`;
-  return localTime === formatTime(date) ? null : localTime;
+  if (`${year}-${month}-${day}` !== toDateKey(date)) {
+    return `${localTime} ${weekday} ${timeZoneName}`;
+  }
+  return localTime === formatTime(date) ? null : `${localTime} ${timeZoneName}`;
 }
 
 export function formatTimeRange(start: Date, end: Date) {

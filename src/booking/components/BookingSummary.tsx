@@ -7,6 +7,7 @@ import {
   formatShortDayMonth,
   formatTime,
   formatTimeRange,
+  PROVIDER_TIME_ZONE_LABEL,
   providerDateTime,
 } from "@/shared/utils/datetime";
 import { cn, formatPrice } from "@/shared/utils/utils";
@@ -32,7 +33,11 @@ type BookingSummaryProps = {
 };
 
 function slotTimeRange(date: string, slot: Slot) {
-  return formatTimeRange(providerDateTime(date, slot.start), providerDateTime(date, slot.end));
+  const range = formatTimeRange(
+    providerDateTime(date, slot.start),
+    providerDateTime(date, slot.end),
+  );
+  return `${range} ${PROVIDER_TIME_ZONE_LABEL}`;
 }
 
 export function ServiceThumbnail({
@@ -54,7 +59,7 @@ export function ServiceThumbnail({
 export function LocalTime({ date }: { date: Date }) {
   const localTime = formatLocalTime(date);
   if (!localTime) return null;
-  return <span className="block font-normal text-ink-muted">{localTime} your time</span>;
+  return <span className="block font-normal text-ink-muted">{localTime} (your time)</span>;
 }
 
 function SummaryRow({ label, children }: { label: string; children: ReactNode }) {
@@ -144,7 +149,8 @@ export function BookingSummary({
             {date && slot ? (
               <>
                 <p className="truncate text-sm font-semibold text-ink">
-                  {shortDate} · {formatTime(providerDateTime(date, slot.start))}
+                  {shortDate} · {formatTime(providerDateTime(date, slot.start))}{" "}
+                  {PROVIDER_TIME_ZONE_LABEL}
                 </p>
                 <LocalTime date={providerDateTime(date, slot.start)} />
                 <p>
