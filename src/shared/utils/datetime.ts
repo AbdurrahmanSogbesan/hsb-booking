@@ -82,6 +82,21 @@ export function formatTime(date: Date) {
   return `${hour}:${minute} ${dayPeriod}`;
 }
 
+export function formatLocalTime(
+  date: Date,
+  timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone,
+) {
+  const localParts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+  const { hour, minute, dayPeriod } = partsOf(localParts, date);
+  const localTime = `${hour}:${minute} ${dayPeriod}`;
+  return localTime === formatTime(date) ? null : localTime;
+}
+
 export function formatTimeRange(start: Date, end: Date) {
   const startParts = partsOf(dateParts, start);
   const endTime = formatTime(end);
