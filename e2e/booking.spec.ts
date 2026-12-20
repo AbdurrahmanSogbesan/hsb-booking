@@ -147,3 +147,16 @@ test("when the outcome is unknown, Try again resends the same key and confirms",
     expect(request.idempotencyKey).toBe(requests[0].idempotencyKey);
   }
 });
+
+test.describe("in London", () => {
+  test.use({ timezoneId: "Europe/London" });
+
+  test("the summary also shows the chosen time in the visitor's own zone", async ({ page }) => {
+    await openBookingPage(page);
+    await page.getByRole("button", { name: "9:00 AM" }).click();
+
+    const summary = page.getByRole("complementary", { name: "Booking summary" });
+    await expect(summary.getByText("9:00 – 9:30 AM")).toBeVisible();
+    await expect(summary.getByText("8:00 AM your time")).toBeVisible();
+  });
+});
