@@ -8,6 +8,11 @@ describe("formatLocalTime", () => {
     expect(formatLocalTime(tenAmInLagos, "Europe/London")).toBe("9:00 AM");
   });
 
+  it("adds the weekday when the visitor's date differs from Lagos", () => {
+    const halfFourInLagos = providerDateTime("2026-12-22", "16:30");
+    expect(formatLocalTime(halfFourInLagos, "Asia/Tokyo")).toBe("12:30 AM Wed");
+  });
+
   it("returns null when the time reads the same as in Lagos", () => {
     expect(formatLocalTime(tenAmInLagos, "Africa/Lagos")).toBeNull();
     expect(formatLocalTime(tenAmInLagos, "Europe/Paris")).toBeNull();

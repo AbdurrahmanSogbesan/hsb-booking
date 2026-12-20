@@ -88,12 +88,17 @@ export function formatLocalTime(
 ) {
   const localParts = new Intl.DateTimeFormat("en-US", {
     timeZone,
+    weekday: "short",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
     hour: "numeric",
     minute: "2-digit",
     hour12: true,
   });
-  const { hour, minute, dayPeriod } = partsOf(localParts, date);
+  const { weekday, day, month, year, hour, minute, dayPeriod } = partsOf(localParts, date);
   const localTime = `${hour}:${minute} ${dayPeriod}`;
+  if (`${year}-${month}-${day}` !== toDateKey(date)) return `${localTime} ${weekday}`;
   return localTime === formatTime(date) ? null : localTime;
 }
 
