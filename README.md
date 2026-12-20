@@ -22,7 +22,7 @@ Live: <https://hsb-booking.vercel.app>
 ## Assumptions
 
 - Prices arrive in kobo and are shown in naira.
-- Times are the salon's time (WAT, Africa/Lagos), shown and sent that way, because appointments are in person.
+- Times are the salon's time (WAT, Africa/Lagos), shown and sent that way, because appointments are in person; visitors in other zones also see their local time.
 - Every slot the API returns is 30 minutes, and services have no duration field, so the app shows "30 min" as a fixed value.
 - A 409 "Interview slot is already booked" means the slot was taken: the app hides that time and asks for another.
 - A 409 "Idempotency key was used for another booking" means the key belongs to a different booking: the app drops it and the next confirm uses a new one.
