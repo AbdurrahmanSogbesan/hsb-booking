@@ -13,7 +13,7 @@ import { clearConfirmation } from "../bookingFlow";
 import { buildCalendarFile, downloadCalendarFile } from "../calendarFile";
 import type { Booking } from "../services/booking";
 import type { BookableService } from "./BookingFlow";
-import { ServiceThumbnail } from "./BookingSummary";
+import { LocalTime, ServiceThumbnail } from "./BookingSummary";
 
 const COPIED_MS = 2000;
 
@@ -131,6 +131,7 @@ export function BookingConfirmation({
           <DetailRow label="Date">{formatDay(start)}</DetailRow>
           <DetailRow label="Time">
             {formatTimeRange(start, end)} ({PROVIDER_TIME_ZONE_LABEL})
+            <LocalTime date={start} />
           </DetailRow>
           <DetailRow label="Email">{email}</DetailRow>
           <DetailRow label="Reference">

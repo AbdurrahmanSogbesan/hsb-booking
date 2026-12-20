@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/shared/components/Button";
 import {
   APPOINTMENT_MINUTES,
+  formatLocalTime,
   formatShortDayMonth,
   formatTime,
   formatTimeRange,
@@ -48,6 +49,12 @@ export function ServiceThumbnail({
       {imageUrl && <Image src={imageUrl} alt="" fill sizes="56px" className="object-cover" />}
     </span>
   );
+}
+
+export function LocalTime({ date }: { date: Date }) {
+  const localTime = formatLocalTime(date);
+  if (!localTime) return null;
+  return <span className="block font-normal text-ink-muted">{localTime} your time</span>;
 }
 
 function SummaryRow({ label, children }: { label: string; children: ReactNode }) {
@@ -108,7 +115,16 @@ export function BookingSummary({
         </div>
         <dl className="grid gap-2.5 py-3.5 text-sm">
           <SummaryRow label="Date">{shortDate ?? <NotChosen />}</SummaryRow>
-          <SummaryRow label="Time">{timeRange ?? <NotChosen />}</SummaryRow>
+          <SummaryRow label="Time">
+            {date && slot ? (
+              <>
+                {timeRange}
+                <LocalTime date={providerDateTime(date, slot.start)} />
+              </>
+            ) : (
+              <NotChosen />
+            )}
+          </SummaryRow>
           <SummaryRow label="Price">{price}</SummaryRow>
         </dl>
         {actionButton(false)}
@@ -130,6 +146,7 @@ export function BookingSummary({
                 <p className="truncate text-sm font-semibold text-ink">
                   {shortDate} · {formatTime(providerDateTime(date, slot.start))}
                 </p>
+                <LocalTime date={providerDateTime(date, slot.start)} />
                 <p>
                   {price} · {APPOINTMENT_MINUTES} min
                 </p>
